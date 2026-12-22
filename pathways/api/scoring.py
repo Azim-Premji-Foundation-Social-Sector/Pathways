@@ -54,7 +54,7 @@ def get_application_for_review(application):
 		"application_id": app.application_id,
 		"job_opening": app.job_opening,
 		"track": app.track,
-		"status": app.status,
+		**_status_for(app),
 		"shortlisting_committee": shortlisting_committee,
 		"eligibility_status": app.eligibility_status or "Pending",
 		"eligibility_reason": app.eligibility_reason,
@@ -224,7 +224,7 @@ def submit_shortlisting_score(application, shortlisting_committee, is_shortliste
 
 	status = apply_shortlisting_decision(score)
 	commit()
-	return {"name": score.name, "status": status}
+	return {"name": score.name, **_status_for(frappe._dict(job_opening=job_opening, status=status))}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -302,7 +302,12 @@ def get_committee_options():
 		fields=["name", "full_name", "email"],
 		order_by="full_name asc",
 	)
-	return {"min": minimum, "max": maximum, "users": users}
+	from pathways.utils.committee_pool import mark_pool
+
+	# Everyone stays in the list (names of current members); the dialog
+	# offers only pool members while pool_active.
+	pool_active = mark_pool(users, "shortlist")
+	return {"min": minimum, "max": maximum, "users": users, "pool_active": pool_active}
 
 
 def _member_rows(members, previous=None):
@@ -502,9 +507,18 @@ def _candidate_event(event, app):
 
 
 @frappe.whitelist(methods=["POST"])
-def set_eligibility(application, eligible, reason=None):
+def set_eligibility(application: str, eligible: bool | int | str, reason: str | None = None):
 	status = _set_eligibility(application, eligible, reason)
-	return {"status": status, "eligibility_status": frappe.db.get_value("Application", application, "eligibility_status")}
+	job_opening, eligibility = frappe.db.get_value("Application", application, ["job_opening", "eligibility_status"])
+	return {**_status_for(frappe._dict(job_opening=job_opening, status=status)), "eligibility_status": eligibility}
+
+
+def _status_for(app):
+	"""{"status": ...}, or {"status_hidden": True} for a shortlister
+	(pathways.permissions.status_hidden_jobs)."""
+	from pathways.permissions import hides_application_status
+
+	return {"status_hidden": True} if hides_application_status(app.job_opening) else {"status": app.status}
 
 
 @frappe.whitelist(methods=["POST"])

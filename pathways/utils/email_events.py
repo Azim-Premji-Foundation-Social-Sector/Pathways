@@ -31,7 +31,7 @@ TEMPLATES = {
 		"<p>Please note the essential steps to be followed in the process of shortlisting candidates for interview:</p><ul>"
 		"<li>1:{{ ratio }} candidates, if available, need to be shortlisted for interviews.</li>"
 		"<li>Please first check whether the candidate is eligible for the position that they have applied for. The eligibility "
-		"criteria is mentioned in the ad, which is available <a href=\"{{ posting_link }}\">here</a>. Please note the reason for "
+		"criteria is mentioned in the ad, which is available <a href=\"{{ jd_view_link }}\">here</a>. Please note the reason for "
 		"ineligibility in the remarks. This is to enable a round of cross-checking to ensure that eligible candidates have not "
 		"been erroneously excluded, and vice versa. Ineligible candidates need not be assigned a score.</li>"
 		"<li>Please score the candidates in the form provided. Please note that you should arrive at a common score as a panel. "
@@ -588,7 +588,7 @@ EVENTS = [
 		"that login can now open the Careers portal, and they are told to sign in with their existing password (sent once).",
 		"Candidate Portal Login (Existing Account)", {"send_to_candidate": 1}, True, True, "candidate_name, candidate_id, login_email, login_link, reset_link, contact_email"),
 	("Screening & Shortlisting", "committee_assigned", "Shortlisting committee invitation", "A job's Shortlisting Committee is set up (one email per member).",
-		"Shortlisting Committee Invitation", {"send_to_committee": 1}, True, True, JOB_VARS + ", application_count, ratio"),
+		"Shortlisting Committee Invitation", {"send_to_committee": 1}, True, True, JOB_VARS + ", jd_view_link, application_count, ratio"),
 	("Screening & Shortlisting", "candidate_not_eligible", "Regret: not eligible (to candidate)", "A candidate is marked not eligible. Off by default: regrets are usually sent together later.",
 		"Regret Mail", {"send_to_candidate": 1}, True, False, CANDIDATE_VARS),
 	("Screening & Shortlisting", "candidate_not_shortlisted", "Regret: not shortlisted (to candidate)", "The committee rejects a candidate at shortlisting. Off by default.",

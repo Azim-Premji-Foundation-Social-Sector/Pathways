@@ -62,7 +62,8 @@ test.describe.serial("Shortlisting scores by member", () => {
 		await expect(page.getByText("1 of 2 members scored")).toBeVisible();
 		await expect(page.getByTitle("Average of the members' scores")).toHaveText("9 / 12 avg");
 		await expect(page.getByText("Not scored yet")).toBeVisible(); // Bala
-		await expect(page.getByText("Under Review").first()).toBeVisible();
+		// Shortlisters never see where the application stands.
+		await expect(page.getByText("Under Review")).toHaveCount(0);
 		expect(problems).toEqual([]);
 	});
 
@@ -76,7 +77,8 @@ test.describe.serial("Shortlisting scores by member", () => {
 		await page.getByRole("button", { name: "Shortlist", exact: true }).click();
 		await expect(page.getByText("is saved with it and counted in the average")).toBeVisible();
 		await page.getByRole("button", { name: "Confirm Shortlist" }).click();
-		await expect(page.getByText(/Score saved\. Application is now Shortlisted/).first()).toBeVisible();
+		await expect(page.getByText("Score saved.", { exact: true }).first()).toBeVisible();
+		await expect(page.getByText(/Application is now/)).toHaveCount(0);
 
 		await expect(page.getByText("Panel decision", { exact: true })).toBeVisible();
 		await expect(page.getByText("2 of 2 members scored")).toBeVisible();

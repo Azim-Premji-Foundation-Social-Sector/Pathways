@@ -5,7 +5,7 @@
 
 ## Behaviour
 - **Each member scores separately.** On the application page a member enters their own rubric scores and clicks **Save my score**. This saves their scores only: no decision, no status change. Saving again updates their score; there is one score per member per candidate.
-- **The panel decides on the average.** Any committee member records **Shortlist / Reject** with remarks (the panel decision). If they filled in their own scores, those are saved with the decision. If they left them blank, the decision is taken on the existing average, which needs at least one member's score when the rubric has criteria. The application status changes as before (Shortlisted / Not Selected).
+- **The panel decides on the average.** Any committee member records **Shortlist / Reject** with remarks (the panel decision). If they filled in their own scores, those are saved with the decision. If they left them blank, the decision is taken on the existing average, which needs at least one member's score when the rubric has criteria. The application status changes as before (Shortlisted / Not Selected). Shortlisters are not shown the status (see [Applications list](../applications/application-list.md#status-by-role)).
 - **The card** shows the panel decision (or "No panel decision yet"), the average per criterion and in total with bars, "n of m members scored", each member's total (you are marked), and who has not scored yet. It opens on the inputs only while nobody has scored or decided.
 - **The decision follows later scores.** When a member saves or changes a score after the decision, the decision's criteria and total update to the new average. The decision itself does not change.
 - **Shortlisting sheet › Scores** (default view):

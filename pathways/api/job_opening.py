@@ -15,6 +15,8 @@ duplicating that logic here would only risk drifting out of sync.
 from collections import Counter
 
 import frappe
+from frappe import _
+from frappe.rate_limiter import rate_limit
 
 from pathways.pathways.doctype.job_opening.job_opening import can_override_status
 
@@ -50,6 +52,51 @@ def get_job_opening(job_opening):
 		else None
 	)
 	return detail
+
+
+# Guests only get the redirect to log in (see the docstring), so the
+# allow_guest is deliberate; rate-limited like the other guest endpoints.
+@frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
+@rate_limit(limit=60, seconds=10 * 60)
+def open_job_description(job_opening: str):
+	"""The "ad is available here" link in the shortlisting committee email:
+	the job's uploaded JD, shown in the browser, so members read the
+	eligibility criteria straight away.
+
+	JD files are private. A guest only gets a redirect to log in and come
+	back here (allow_guest is for that redirect alone, no data is
+	returned). Signed-in users need read on the job (committee members
+	have it for their own jobs); the file is then served from here, so a
+	JD attached to the green sheet opens too. A job without a JD opens its
+	posting page, as the link did before."""
+	from urllib.parse import quote
+
+	from pathways.pathways.doctype.job_opening.job_opening import get_advertisement_url
+
+	if not isinstance(job_opening, str) or not job_opening.strip():
+		frappe.throw(_("Job opening is required."))
+	if frappe.session.user == "Guest":
+		here = f"/api/method/pathways.api.job_opening.open_job_description?job_opening={quote(job_opening)}"
+		frappe.local.response.type = "redirect"
+		frappe.local.response.location = f"/login?redirect-to={quote(here, safe='')}"
+		return
+
+	if not frappe.db.exists("Job Opening", job_opening):
+		frappe.throw(_("Job Opening {0} not found.").format(job_opening), frappe.DoesNotExistError)
+	job = frappe.get_doc("Job Opening", job_opening)
+	job.check_permission("read")
+
+	file_name = job.jd_attachment and frappe.db.get_value("File", {"file_url": job.jd_attachment}, "name")
+	if not file_name:
+		frappe.local.response.type = "redirect"
+		frappe.local.response.location = get_advertisement_url(job.name)
+		return
+
+	file = frappe.get_doc("File", file_name)
+	frappe.local.response.filename = file.file_name or job.jd_attachment.rsplit("/", 1)[-1]
+	frappe.local.response.filecontent = file.get_content()
+	frappe.local.response.type = "download"
+	frappe.local.response.display_content_as = "inline"
 
 
 @frappe.whitelist()

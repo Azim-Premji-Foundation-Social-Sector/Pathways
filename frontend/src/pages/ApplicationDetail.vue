@@ -6,7 +6,7 @@
       <template #meta>
         <div v-if="status" class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-gray-600">
           <span class="rounded-md bg-gray-100 px-2 py-0.5 font-mono text-xs font-medium text-gray-700">{{ status.application_id }}</span>
-          <StatusBadge :status="status.status" />
+          <StatusBadge v-if="status.status" :status="status.status" />
           <span class="flex items-center gap-1.5">
             <FeatherIcon name="briefcase" class="h-3.5 w-3.5 text-brand-700" />{{ status.job_title }}
           </span>
@@ -85,7 +85,9 @@
             <ApplicationSubmissionPanel :app="detail" :loading="detailLoading" :error="detailError" />
             <ReferenceChecksPanel :application-id="props.id" />
 
+            <!-- Shortlisters see no status, and so no timeline (server sends none). -->
             <SectionCard
+              v-if="!statusHidden"
               title="Activity"
               icon="clock"
               :subtitle="activityOpen ? 'Status changes and notes, newest first' : 'Latest update'"
@@ -132,7 +134,7 @@
               @committee-created="loadReviewIfAllowed(props.id)"
             />
             <HrInteractionCard :application="props.id" />
-            <SectionCard title="At a Glance" icon="activity">
+            <SectionCard v-if="!statusHidden" title="At a Glance" icon="activity">
               <dl class="flex flex-col divide-y divide-gray-100 text-sm">
                 <div class="py-3 first:pt-0">
                   <dt class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500">
@@ -194,7 +196,7 @@
                         {{ other.application_id }}<template v-if="other.application_date"> · {{ formatDate(other.application_date) }}</template>
                       </div>
                     </div>
-                    <StatusBadge :status="other.status" />
+                    <StatusBadge v-if="other.status" :status="other.status" />
                     <FeatherIcon name="chevron-right" class="h-4 w-4 shrink-0 text-gray-400" />
                   </RouterLink>
                 </li>
@@ -421,6 +423,8 @@ const activity = computed(() => detail.value?.activity || [])
 // Collapsed by default: only the latest event until "Show all".
 const activityOpen = ref(false)
 const shownActivity = computed(() => (activityOpen.value ? activity.value : activity.value.slice(0, 1)))
+// Shortlisters: no status, interviews, offer or timeline (permissions.status_hidden_jobs).
+const statusHidden = computed(() => !!(status.value?.status_hidden || detail.value?.status_hidden))
 const showReview = computed(() => canReview.value && !!review.value)
 
 function activityStyle(event) {

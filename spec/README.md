@@ -9,10 +9,11 @@ All guides and release documentation for the `pathways` app.
 ## Modules
 - [Staff users](access/staff-users.md) — New Staff User, welcome email and set-password links
 - [Dashboard permission](access/dashboard-permission.md) — Read on Pathways Dashboard decides who sees the recruitment dashboard
-- [Committee job access](access/committee-job-access.md) — committee members open their job page and the ad (also once closed)
-- [Applications list](applications/application-list.md) — staff Applications page; names (not IDs) for committee members
+- [Committee job access](access/committee-job-access.md) — committee members open their job page; the email's "here" link opens the uploaded JD
+- [Applications list](applications/application-list.md) — staff Applications page; names (not IDs) for committee members; status hidden from shortlisters
 - [Application detail: Progress](applications/application-detail.md) — Progress bar and Next step for System Manager / Pathways Admin only
 - [Shortlisting: member scores](shortlisting/member-scores.md) — each member scores, the sheet shows the average, the panel decides
+- [Committee & Interviewer Pool](shortlisting/committee-pool.md) — master list of people picked for shortlisting committees, interview panels and HR assessors
 
 ## Releases
 - [Release Process](RELEASE_PROCESS.md)

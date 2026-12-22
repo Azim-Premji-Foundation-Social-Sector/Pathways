@@ -203,13 +203,20 @@ def is_hr_assessor(interview, user=None):
 
 @frappe.whitelist()
 def get_panel_options():
+	"""Staff for the selection committee and HR assessor pickers. Each row
+	says whether the person is in the interview pool (in_pool); once anyone
+	is, the pickers offer only them (utils.committee_pool)."""
+	from pathways.utils.committee_pool import mark_pool
+
 	_require_manage()
-	return frappe.get_all(
+	users = frappe.get_all(
 		"User",
 		filters={"enabled": 1, "user_type": "System User", "name": ["not in", ["Guest", "Administrator"]]},
 		fields=["name", "full_name", "email"],
 		order_by="full_name asc",
 	)
+	mark_pool(users, "interview")
+	return users
 
 
 @frappe.whitelist(methods=["POST"])

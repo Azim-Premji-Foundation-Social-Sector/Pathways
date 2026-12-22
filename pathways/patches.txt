@@ -65,3 +65,4 @@ pathways.patches.v1_0.backfill_score_rubrics
 pathways.patches.v1_0.dashboard_permission
 pathways.patches.v1_0.committee_reads_job_opening
 pathways.patches.v1_0.panel_scores_to_member_scores
+pathways.patches.v1_0.committee_email_jd_link

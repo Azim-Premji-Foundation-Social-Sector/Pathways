@@ -9,7 +9,13 @@ from frappe import _
 from frappe.rate_limiter import rate_limit
 from frappe.utils import now_datetime, today, validate_email_address
 
-from pathways.permissions import CANDIDATE_ROLE, has_full_access
+from pathways.permissions import (
+	APPLICATION_STATUS_FIELDS,
+	CANDIDATE_ROLE,
+	has_full_access,
+	hides_application_status,
+	status_hidden_jobs,
+)
 from pathways.utils.application_form import (
 	default_upload_rule,
 	get_form_config,
@@ -493,6 +499,11 @@ def get_application_status(application_name):
 		# interviews, the offer card and joining documents ask what they must do.
 		out.pop("status")
 		out.pop("offer_status")
+	elif hides_application_status(app.job_opening):
+		# Shortlisters see neither the status nor the later stages behind it.
+		for key in ("status", "interviews", "offer_status", "acceptance_deadline", "document_status"):
+			out.pop(key, None)
+		out["status_hidden"] = True
 	return out
 
 
@@ -770,6 +781,13 @@ APPLICATION_LIST_FIELDS = (
 )
 
 
+def _blank_status(row):
+	"""A list row for a user who may not see where the application stands."""
+	for field in APPLICATION_STATUS_FIELDS:
+		if field in row:
+			row[field] = None
+
+
 @frappe.whitelist(methods=["GET", "POST"])
 def list_applications():
 	"""Applications page: every application the user may read, newest first,
@@ -804,7 +822,10 @@ def list_applications():
 			fields=["name", "job_title", "department"],
 		)
 	}
+	hidden_jobs = status_hidden_jobs()
 	for a in apps:
+		if a.job_opening in hidden_jobs:
+			_blank_status(a)
 		candidate = candidates.get(a.candidate) or {}
 		job = jobs.get(a.job_opening) or {}
 		a.candidate_name = candidate.get("full_name")
@@ -874,7 +895,10 @@ def list_application_documents():
 		{"names": names},
 	):
 		counts[parent] += int(n or 0)
+	hidden_jobs = status_hidden_jobs()
 	for a in apps:
+		if a.job_opening in hidden_jobs:
+			_blank_status(a)
 		candidate = candidates.get(a.candidate) or {}
 		a.candidate_name = candidate.get("full_name")
 		a.candidate_email = candidate.get("email")
@@ -982,10 +1006,21 @@ def get_application_detail(application_name):
 			as_list=True,
 		)
 	) if others else {}
+	hidden_jobs = status_hidden_jobs()
 	for other in others:
 		other["job_title"] = titles.get(other.job_opening)
+		if other.job_opening in hidden_jobs:
+			other.pop("status", None)
 	out["other_applications"] = others
-	out["activity"] = _application_activity(app)
+	if app.job_opening in hidden_jobs:
+		# Shortlisters: no status fields, and no timeline (it is made of
+		# status changes and the notes written with them).
+		for field in APPLICATION_STATUS_FIELDS:
+			out.pop(field, None)
+		out["activity"] = []
+		out["status_hidden"] = True
+	else:
+		out["activity"] = _application_activity(app)
 
 	out["layout"] = form_layout("Application", visible=set(out))
 	out["candidate_fields"] = [_field_def(df) for df in candidate_fields]

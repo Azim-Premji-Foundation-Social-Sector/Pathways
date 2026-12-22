@@ -104,6 +104,14 @@ MASTER_SETUP = [
 				"keywords": ["interview", "shortlisting", "selection", "stage", "round", "criteria", "score"],
 			},
 			{
+				"doctype": "Committee Pool Member",
+				"label": "Committee & Interviewer Pool",
+				"singular": "Pool Member",
+				"description": "People who can be picked for shortlisting committees and interview panels.",
+				"icon": "users",
+				"keywords": ["committee", "shortlisting", "interviewer", "panel", "panellist", "selection", "assessor", "expert", "pool"],
+			},
+			{
 				"doctype": "Reference Check Template",
 				"label": "Reference Check Templates",
 				"singular": "Reference Check Template",

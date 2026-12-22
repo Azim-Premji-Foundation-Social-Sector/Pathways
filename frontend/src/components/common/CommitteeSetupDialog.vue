@@ -43,10 +43,10 @@
             </div>
 
             <UserPicker
-              :users="state.users"
+              :users="pickable(state.users)"
               :exclude="state.members.map((m) => m.member)"
               :disabled="state.members.length >= committeeSize"
-              :placeholder="state.members.length >= committeeSize ? 'Committee is full: choose a larger committee size to add more' : 'Search staff by name or email to add a member'"
+              :placeholder="state.members.length >= committeeSize ? 'Committee is full: choose a larger committee size to add more' : poolActive(state.users) ? 'Search the committee pool by name or email' : 'Search staff by name or email to add a member'"
               @select="addMember"
             />
 
@@ -134,7 +134,7 @@ import { Button, Dialog, FeatherIcon, FileUploader, FormControl } from 'frappe-u
 import dayjs from 'dayjs'
 import UserPicker from './UserPicker.vue'
 import { BTN_BRAND } from '@/utils/buttonStyles'
-import { EXTERNAL, roleOptions } from '@/utils/committeeRoles'
+import { EXTERNAL, newMemberRow, pickable, poolActive, roleOptions } from '@/utils/committeeRoles'
 import { toast } from '@/utils/notify'
 import { scoringService } from '@/services/scoring'
 
@@ -190,7 +190,7 @@ const uploadArgs = computed(() =>
 
 function addMember(user) {
   if (state.members.length >= committeeSize.value || state.members.some((m) => m.member === user.name)) return
-  state.members.push({ member: user.name, designation_label: 'Member', is_external_expert: false })
+  state.members.push(newMemberRow(user))
 }
 
 const userByName = computed(() => Object.fromEntries(state.users.map((u) => [u.name, u])))

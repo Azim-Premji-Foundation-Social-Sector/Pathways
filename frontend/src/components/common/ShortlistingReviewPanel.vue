@@ -291,7 +291,7 @@
                   <span class="font-semibold" :class="confirm.shortlist ? 'text-green-700' : 'text-red-700'">
                     {{ confirm.shortlist ? 'Shortlisted' : 'Not Selected' }}</span>.
                 </template>
-                <template v-else>The score is saved; the status stays {{ review.status }}.</template>
+                <template v-else-if="!review.status_hidden">The score is saved; the status stays {{ review.status }}.</template>
               </p>
               <p v-if="form.remarks" class="mt-2 rounded-md bg-gray-50 px-3 py-2 text-sm text-gray-700">“{{ form.remarks }}”</p>
             </div>
@@ -433,7 +433,7 @@ async function markEligible(eligible) {
   try {
     const result = await scoringService.setEligibility(props.review.name, eligible, eligible ? '' : elig.reason)
     toast({
-      title: `Marked ${eligible ? 'eligible' : 'not eligible'}. Application is ${result.status}.`,
+      title: `Marked ${eligible ? 'eligible' : 'not eligible'}.${result.status ? ` Application is ${result.status}.` : ''}`,
       icon: 'check',
       iconClasses: 'text-green-500',
     })
@@ -455,6 +455,7 @@ const confirm = reactive({ open: false, shortlist: true, sendScores: false })
 // Mirrors api.scoring.SHORTLISTING_STAGE: past it, a decision keeps the status.
 const SHORTLISTING_STAGE = ['Submitted', 'Under Review', 'Shortlisted', 'Not Selected']
 const statusWillChange = computed(() => {
+  if (props.review.status_hidden) return false
   const target = confirm.shortlist ? 'Shortlisted' : 'Not Selected'
   return SHORTLISTING_STAGE.includes(props.review.status) && props.review.status !== target
 })

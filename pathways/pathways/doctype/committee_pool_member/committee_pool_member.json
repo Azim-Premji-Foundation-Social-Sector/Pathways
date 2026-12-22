@@ -1,0 +1,121 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:member",
+ "creation": "2026-12-22 12:00:00.000000",
+ "description": "People who can be picked for shortlisting committees and interview panels. Empty pool: every staff user can be picked.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "member",
+  "full_name",
+  "designation_label",
+  "is_external_expert",
+  "column_break_roles",
+  "can_shortlist",
+  "can_interview",
+  "is_active"
+ ],
+ "fields": [
+  {
+   "fieldname": "member",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Person",
+   "options": "User",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fetch_from": "member.full_name",
+   "fieldname": "full_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Full Name",
+   "read_only": 1
+  },
+  {
+   "description": "Shown on the committee when this person is added, e.g. Chairperson or Subject Expert. Can be changed per job.",
+   "fieldname": "designation_label",
+   "fieldtype": "Data",
+   "label": "Default Role on Committee"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_external_expert",
+   "fieldtype": "Check",
+   "label": "External Expert"
+  },
+  {
+   "fieldname": "column_break_roles",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "can_shortlist",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Can Shortlist"
+  },
+  {
+   "default": "1",
+   "description": "Selection committee (final interview) and Round 1 HR assessors.",
+   "fieldname": "can_interview",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Can Interview"
+  },
+  {
+   "default": "1",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Is Active"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-22 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Pathways",
+ "name": "Committee Pool Member",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Pathways Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Pathways Recruiter",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "full_name",
+ "track_changes": 1
+}

@@ -26,7 +26,7 @@
             <FeatherIcon name="paperclip" class="h-3 w-3" />{{ value }}
           </span>
         </template>
-        <template #cell-status="{ value }"><StatusBadge :status="value" /></template>
+        <template #cell-status="{ value }"><StatusBadge v-if="value" :status="value" /></template>
         <template v-if="canShare" #bulk-actions="{ rows: chosen, clear }">
           <Button size="sm" variant="solid" icon-left="share-2" :class="BTN_BRAND" @click="openShare(chosen, clear)">Share with panel</Button>
         </template>

@@ -77,6 +77,36 @@ def has_full_access(doctype, user=None):
 	)
 
 
+# Where an application stands (status, interview outcome, regrets). Not
+# shown to shortlisters, see status_hidden_jobs.
+APPLICATION_STATUS_FIELDS = ("status", "selection_outcome", "selection_decided_on", "regret_sent_on", "interview_regret_sent_on")
+
+
+def status_hidden_jobs(user=None):
+	"""Job openings whose applications' status this user must not see.
+
+	Shortlisters judge merit (eligibility, scores, the panel decision), not
+	where a candidate stands. The shortlisting role is named here because
+	the shortlisting workflow is defined around it; Role Permissions cannot
+	hide one field's value per job. Users with full access to Application,
+	and members who also sit on the job's selection committee or are
+	tagged on it, still see the status."""
+	user = user or frappe.session.user
+	roles = _roles(user)
+	if SHORTLISTING_ROLE not in roles or has_full_access("Application", user):
+		return set()
+	jobs = _committee_job_openings(user, {SHORTLISTING_ROLE})
+	if SELECTION_ROLE in roles:
+		jobs -= _committee_job_openings(user, {SELECTION_ROLE})
+	if TAGGED_ROLE in roles:
+		jobs -= _tagged_job_openings(user)
+	return jobs
+
+
+def hides_application_status(job_opening, user=None):
+	return bool(job_opening) and job_opening in status_hidden_jobs(user)
+
+
 def has_duty(settings_field, user=None):
 	"""Is the user in one of the roles listed in a Pathways Settings
 	duty-role table (e.g. document_verifier_roles)?"""

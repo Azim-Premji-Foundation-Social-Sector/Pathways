@@ -42,5 +42,14 @@ class Interview(Document):
 		if len(seen) > limit:
 			frappe.throw(_("A Round 1 interview can have at most {0} HR assessors.").format(limit))
 
+		# New assessors come from the interview pool once it is used;
+		# assessors already on this interview stay (utils.committee_pool).
+		from pathways.utils.committee_pool import check_pool_members, previous_values, skip_pool_check
+
+		if not skip_pool_check():
+			check_pool_members(
+				list(seen), "interview", keep=previous_values(self, "hr_assessors", "assessor"), label=_("HR assessors")
+			)
+
 	def hr_assessor_list(self):
 		return [row.assessor for row in self.get("hr_assessors") or []]

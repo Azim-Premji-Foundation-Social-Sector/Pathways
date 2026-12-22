@@ -1,6 +1,6 @@
-// Applications page as a shortlister: no Change Status bulk action, and the
-// Statuses filter lists only the statuses their applications are in. A recruiter
-// (write on Application) keeps both, with every status in the filter.
+// Shortlisters never see an application's status: no Status column or filter
+// and no Change Status on the Applications page, and no status, timeline or
+// interview/offer card on the application. A recruiter keeps all of it.
 //
 // Run like shortlisting_scores.spec.js:
 //   cd apps/pathways/pathways/tests/shortlisting_e2e/ui && npx playwright test applications_list_access
@@ -33,6 +33,7 @@ async function openApplications(page, who, baseURL) {
 }
 
 async function statusOptions(page) {
+	// Opens the Statuses filter and returns its option labels.
 	await page.getByRole("button", { name: "All Statuses" }).click();
 	const list = page.getByRole("listbox");
 	await expect(list).toBeVisible();
@@ -54,12 +55,20 @@ test.describe.serial("Applications page by role", () => {
 	});
 	test.afterAll(() => bench("cleanup"));
 
-	test("a shortlister cannot change status and sees only their statuses", async ({ page, baseURL }) => {
+	test("a shortlister sees no status on the list or the application", async ({ page, baseURL }) => {
 		await openApplications(page, "asha", baseURL);
-		// The seed's two applications are both Under Review.
-		expect(await statusOptions(page)).toEqual(["Under Review"]);
+		await expect(page.getByRole("button", { name: "All Statuses" })).toHaveCount(0);
+		await expect(page.locator("thead")).not.toContainText("Status");
+		await expect(page.getByText("Under Review")).toHaveCount(0); // the seed's status
 		await selectRow(page);
 		await expect(page.getByRole("button", { name: "Change Status" })).toHaveCount(0);
+
+		await page.locator("tbody tr", { hasText: CANDIDATE }).locator("td").nth(1).click();
+		await expect(page).toHaveURL(/\/applications\//);
+		await expect(page.getByText("Check eligibility").or(page.getByText("Eligible", { exact: true })).first()).toBeVisible();
+		await expect(page.getByText("Under Review")).toHaveCount(0);
+		await expect(page.getByText("At a Glance")).toHaveCount(0);
+		await expect(page.getByText("Activity", { exact: true })).toHaveCount(0);
 	});
 
 	test("a recruiter keeps Change Status and every status", async ({ page, baseURL }) => {
@@ -69,5 +78,10 @@ test.describe.serial("Applications page by role", () => {
 		await selectRow(page);
 		await page.getByRole("button", { name: "Change Status" }).click();
 		await expect(page.getByRole("dialog").getByText("Change status of 1 application(s)")).toBeVisible();
+		await page.keyboard.press("Escape");
+
+		await page.locator("tbody tr", { hasText: CANDIDATE }).locator("td").nth(1).click();
+		await expect(page.getByText("At a Glance")).toBeVisible();
+		await expect(page.getByText("Under Review").first()).toBeVisible();
 	});
 });

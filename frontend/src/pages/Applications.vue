@@ -9,7 +9,7 @@
       <DataTable
         ref="table"
         :extra-columns="extraColumns"
-        :columns="columns"
+        :columns="shownColumns"
         :rows="applications.data || []"
         :loading="applications.loading"
         :filters="filters"
@@ -20,7 +20,7 @@
         @export="openExport"
         @row-click="(app) => $router.push(`/applications/${app.name}`)"
       >
-        <template #cell-status="{ value }"><StatusBadge :status="value" /></template>
+        <template #cell-status="{ value }"><StatusBadge v-if="value" :status="value" /></template>
         <template #cell-eligibility_status="{ value }">
           <span
             class="rounded-full px-2 py-0.5 text-xs font-medium"
@@ -226,6 +226,10 @@ const columns = [
   { key: 'status', label: 'Status' },
   { key: 'application_date', label: 'Applied On', format: (row) => (row.application_date ? dayjs(row.application_date).format('DD MMM YYYY') : '') },
 ]
+// Shortlisters get no status (server: permissions.status_hidden_jobs), so
+// the Status column and filter go when no row has one.
+const statusShown = computed(() => canChangeStatus.value || (applications.data || []).some((r) => r.status))
+const shownColumns = computed(() => columns.filter((c) => c.key !== 'status' || statusShown.value))
 // More fields users can add from the Columns menu.
 const fmtDate = (v, withTime) => (v ? dayjs(v).format(withTime ? 'DD MMM YYYY, h:mm A [IST]' : 'DD MMM YYYY') : '')
 const extraColumns = [
@@ -279,18 +283,21 @@ const filters = computed(() => {
       value: eligibilityOf,
       options: ELIGIBILITY.map((e) => ({ ...e, count: byEligibility[e.value] || 0 })),
     },
-    {
-      key: 'status',
-      label: 'Statuses',
-      // Read-only users (shortlisting / selection committees) see only the
-      // statuses their applications are in, not the whole offer and
-      // joining pipeline they take no part in.
-      options: STATUSES.filter((s) => canChangeStatus.value || byStatus[s]).map((s) => ({
-        label: s,
-        value: s,
-        count: byStatus[s] || 0,
-      })),
-    },
+    // Read-only users (selection committees, tagged colleagues) see only
+    // the statuses their applications are in; shortlisters see none.
+    ...(statusShown.value
+      ? [
+          {
+            key: 'status',
+            label: 'Statuses',
+            options: STATUSES.filter((s) => canChangeStatus.value || byStatus[s]).map((s) => ({
+              label: s,
+              value: s,
+              count: byStatus[s] || 0,
+            })),
+          },
+        ]
+      : []),
     ...(interviewStages.loaded
       ? [
           {

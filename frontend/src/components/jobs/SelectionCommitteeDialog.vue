@@ -44,10 +44,10 @@
             </div>
 
             <UserPicker
-              :users="users"
+              :users="pickable(users)"
               :exclude="state.members.map((m) => m.member)"
               :disabled="state.members.length >= panelSize"
-              :placeholder="state.members.length >= panelSize ? `Panel is full: choose a larger panel size to add more` : 'Search staff by name or email to add a panellist'"
+              :placeholder="state.members.length >= panelSize ? `Panel is full: choose a larger panel size to add more` : poolActive(users) ? 'Search the interviewer pool by name or email' : 'Search staff by name or email to add a panellist'"
               @select="addMember"
             />
 
@@ -114,7 +114,7 @@ import UserPicker from '@/components/common/UserPicker.vue'
 import { interviewService } from '@/services/interviews'
 import { BTN_BRAND } from '@/utils/buttonStyles'
 import { toast } from '@/utils/notify'
-import { EXTERNAL, roleOptions } from '@/utils/committeeRoles'
+import { EXTERNAL, newMemberRow, pickable, poolActive, roleOptions } from '@/utils/committeeRoles'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -153,7 +153,7 @@ function setPanelSize(n) {
 let rowKey = 0
 function addMember(user) {
   if (state.members.length >= panelSize.value || state.members.some((m) => m.member === user.name)) return
-  state.members.push({ key: ++rowKey, member: user.name, designation_label: 'Member', is_external_expert: false })
+  state.members.push({ key: ++rowKey, ...newMemberRow(user) })
 }
 
 const userByName = computed(() => Object.fromEntries(users.value.map((u) => [u.name, u])))

@@ -56,6 +56,12 @@ def _session(user):
 
 
 def run():
+	# bench execute commits when this returns, before the browser signs in.
+	print(json.dumps(seed()))
+
+
+def seed():
+	"""The data run() prints, for other seeds to build on."""
 	_guard()
 	_wipe()
 	for key, email in MEMBERS.items():
@@ -107,8 +113,7 @@ def run():
 
 	sids = {key: _session(email) for key, email in MEMBERS.items()}
 	sids["recruiter"] = _session(RECRUITER[0])
-	# bench execute commits when this returns, before the browser signs in.
-	print(json.dumps({"job": job.name, "applications": apps, "sids": sids}))
+	return {"job": job.name, "applications": apps, "sids": sids}
 
 
 def cleanup():

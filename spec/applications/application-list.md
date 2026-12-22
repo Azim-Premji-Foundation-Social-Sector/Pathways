@@ -8,10 +8,16 @@
 - Rows come from `frappe.get_list("Application")`, so Role Permissions and the Application permission query apply. Committee members and tagged colleagues see only their own job openings' applications.
 - Columns from linked records are added on the server for those rows only: candidate **name, email, mobile** (Candidate) and job **title, department** (Job Opening).
 
-## Status filter and Change Status by role
-- **Change Status** (bulk action) shows only to users with Write on Application (Role Permissions, read from `get_my_access` as `session.can('Application', 'write')`). Shortlisting / Selection Committee Members and Tagged Colleagues only read applications, so they do not see it. The server still checks each application in `bulk_set_application_status` (write permission + status blockers) and skips those the user cannot change.
-- The **Statuses** filter lists every status, in workflow order, to users who can change status. Read-only users see only the statuses their applications are in, not the interview, offer and joining stages they take no part in.
-- Shortlisters keep **Mark Eligibility** and **Download Documents**.
+## Status by role
+- **Shortlisters see no application status.** For a job where the user sits on the Shortlisting Committee, without full access to Application and without also being on that job's Selection Committee or tagged on it (`pathways.permissions.status_hidden_jobs`), the server leaves out `status`, `selection_outcome`, `selection_decided_on`, `regret_sent_on` and `interview_regret_sent_on`:
+  - Applications list and Documents list: those values come back empty; the page drops the Status column and filter when no row has a status.
+  - Application page: no status badge, no Activity timeline, no At a Glance card (interviews, offer, documents), no status on Other Applications.
+  - Review panel, Mark Eligibility and the panel decision: no status in the reply or the toasts.
+  - Shortlisting sheets (preview, .xlsx, Overall sheet) and Applications > Export: the Status columns stay, empty.
+  - They keep eligibility, scores and the committee's own Shortlist / Reject decision.
+- **Change Status** (bulk action) shows only to users with Write on Application (Role Permissions, `session.can('Application', 'write')`). The server still checks each application in `bulk_set_application_status`.
+- Other read-only users (Selection Committee, Tagged Colleague) see the status; their Statuses filter lists only the statuses their applications are in.
+- Not covered: Desk (`/app/application`) and `/api/resource/Application` still return the status field to a committee member with Desk access. Hiding it there needs a field permission level on `status`.
 
 ## Eligibility and shortlisting (who changes what)
 - **Eligibility is set by hand, not from scores.** Mark Eligibility (here, in bulk, or on the application) may be used by the recruitment team (full access) or the job's Shortlisting Committee members (`pathways.api.scoring.can_shortlist`). Eligible moves a Submitted application to Under Review; Not eligible needs a reason and moves it to Not Selected (regret email if that rule is on).
@@ -23,4 +29,5 @@ Committee members (Shortlisting / Selection Committee Member, Tagged Colleague) 
 
 ## Tests
 - `pathways.tests.test_application_list`
+- `pathways.tests.test_shortlister_status_hidden`
 - Browser: `pathways/tests/shortlisting_e2e/ui/applications_list_access.spec.js` (shortlister vs recruiter; run as described in `shortlisting_scores.spec.js`)

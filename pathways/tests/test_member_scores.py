@@ -106,7 +106,10 @@ class TestMemberScores(IntegrationTestCase):
 		self._save(self.a, 3, 2, 4)
 		self._save(self.b, 2, 3, 3)
 		result = self._as(self.a, scoring.submit_shortlisting_score, self.app, self.committee, 1, "Strong on SOP")
-		self.assertEqual(result["status"], "Shortlisted")
+		# A shortlister is not told the status (permissions.status_hidden_jobs); it moved all the same.
+		self.assertTrue(result["status_hidden"])
+		self.assertNotIn("status", result)
+		self.assertEqual(frappe.db.get_value("Application", self.app, "status"), "Shortlisted")
 		decision = frappe.get_doc("Shortlisting Score", {"application": self.app})
 		self.assertEqual({c.criterion_label: c.score_given for c in decision.criteria}, dict(zip(self.labels, [2.5, 2.5, 3.5], strict=True)))
 		self.assertEqual(decision.total_score, 8.5)

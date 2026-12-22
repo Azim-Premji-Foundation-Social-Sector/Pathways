@@ -8,6 +8,18 @@ from frappe.model.document import Document
 class SelectionCommittee(Document):
 	def validate(self):
 		self.validate_committee_size()
+		self.validate_pool_members()
+
+	def validate_pool_members(self):
+		"""New panellists come from the pool once it is used for interviews;
+		panellists already on the committee stay (utils.committee_pool)."""
+		from pathways.utils.committee_pool import check_pool_members, previous_values, skip_pool_check
+
+		if skip_pool_check():
+			return
+		check_pool_members(
+			[row.member for row in self.members], "interview", keep=previous_values(self, "members", "member")
+		)
 
 	def validate_committee_size(self):
 		settings = frappe.get_cached_doc("Pathways Settings")

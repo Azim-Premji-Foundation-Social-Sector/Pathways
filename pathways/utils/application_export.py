@@ -15,7 +15,9 @@ import re
 
 import frappe
 from frappe import _
-from frappe.utils import cint, flt, get_url, getdate, get_datetime
+from frappe.utils import cint, flt, get_datetime, get_url, getdate
+
+from pathways.permissions import APPLICATION_STATUS_FIELDS
 
 MODES = ("single", "job_wise", "position_wise")
 
@@ -141,9 +143,11 @@ class _Context:
 
 	def __init__(self):
 		from pathways.api.application import _data_fields
-		from pathways.permissions import has_full_access
+		from pathways.permissions import has_full_access, status_hidden_jobs
 
 		self.show_pay = has_full_access("Application")
+		# Shortlisters' jobs: status columns stay, left empty.
+		self.status_hidden_jobs = status_hidden_jobs()
 		self.candidate_fields = _data_fields("Candidate")
 		# _data_fields leaves out Table fields (no_value_fields): add them back
 		# in form order.
@@ -221,6 +225,8 @@ def _record(app, ctx):
 				candidate = ctx.candidate(app.candidate)
 				for cdf in ctx.candidate_fields:
 					put(f"cand:{cdf.fieldname}", _(cdf.label), _value(cdf, candidate.get(cdf.fieldname), ctx))
+			elif df.fieldname in APPLICATION_STATUS_FIELDS and app.job_opening in ctx.status_hidden_jobs:
+				put(df.fieldname, _(df.label), None)
 			else:
 				put(df.fieldname, _(df.label), _value(df, app.get(df.fieldname), ctx))
 			continue

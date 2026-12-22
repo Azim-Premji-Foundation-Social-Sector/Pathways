@@ -20,6 +20,7 @@ from frappe import _
 from frappe.utils import cint, date_diff, flt, get_url, getdate, today
 
 from pathways.api.scoring import can_shortlist
+from pathways.permissions import hides_application_status, status_hidden_jobs
 
 PAST_SHORTLISTING = {
 	"Shortlisted", "Interview Scheduled", "Interview Completed", "Selected", "Offer Extended",
@@ -189,6 +190,8 @@ def _research(job, apps, cands):
 		f"TOTAL SCORE (BEST SCORE = {max_total:g})", "Remarks/Comments", "Current Notice Period (if applicable)", "Status",
 	]
 	rows = []
+	# The template's Status column stays, empty for a shortlister.
+	show_status = not hides_application_status(job.name)
 	for app in apps:
 		c = cands[app.candidate]
 		ug, pg = _qual(app, "Undergraduate"), _qual(app, "Postgraduate")
@@ -203,7 +206,7 @@ def _research(job, apps, cands):
 			_link(app.resume_attachment), _link(app.sop_attachment), _document(app, "writing"),
 			_link(pub.pdf_attachment) or pub.doi_link or _document(app, "publication"),
 			*[(score.by_label.get(cr["criterion_label"], "") if score else "") for cr in criteria],
-			(score.total_score if score else ""), (score.remarks if score else ""), app.notice_period, app.status,
+			(score.total_score if score else ""), (score.remarks if score else ""), app.notice_period, app.status if show_status else "",
 		])
 	return [{"title": "Shortlisting Sheet", "columns": columns, "rows": rows}]
 
@@ -323,6 +326,7 @@ def _scoring(job, apps, cands):
 		for m in (summary.get("committee") or {}).get("members", [])
 	]
 	rows = []
+	show_status = not hides_application_status(job.name)
 	for app in apps:
 		members = by_app.get(app.name) or []
 		decision = decisions.get(app.name)
@@ -333,7 +337,7 @@ def _scoring(job, apps, cands):
 				"candidate_name": cands[app.candidate].full_name,
 				"eligibility": app.eligibility_status or "Pending",
 				"eligibility_reason": app.eligibility_reason or "",
-				"status": app.status,
+				"status": app.status if show_status else None,
 				"members": members,
 				"average": average(members, criteria),
 				"decision": None if not decision else ("Shortlisted" if decision.is_shortlisted else "Not shortlisted"),
@@ -478,7 +482,9 @@ def _overall_sheet(jobs):
 		"Shortlisted", "Remarks", "Assessed by", "Regret sent on",
 	]
 	rows = []
+	hidden_jobs = status_hidden_jobs()
 	for job in jobs:
+		show_status = job.name not in hidden_jobs
 		criteria = _criteria(frappe.get_doc("Job Opening", job.name))
 		best = sum(flt(c["max_score"]) for c in criteria) or ""
 		for app in frappe.get_all(
@@ -492,9 +498,9 @@ def _overall_sheet(jobs):
 			rows.append([
 				job.position or job.name, job.job_title, job.track, job.department, app.application_id, c.get("full_name"),
 				c.get("email"), c.get("mobile_number"), app.application_date, app.eligibility_status or "Pending",
-				app.eligibility_reason, app.status, (score.total_score if score and score.criteria else ""), best,
+				app.eligibility_reason, app.status if show_status else "", (score.total_score if score and score.criteria else ""), best,
 				_decision(app), (score.remarks if score else ""), (score.assessed_by if score else ""),
-				app.regret_sent_on,
+				app.regret_sent_on if show_status else "",
 			])
 	return {"title": "Overall", "columns": columns, "rows": rows}
 

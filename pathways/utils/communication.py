@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 
 import re
+from urllib.parse import quote
 
 import frappe
 from frappe.utils import now_datetime
@@ -272,6 +273,11 @@ def job_email_context(job):
 		"vacancies": job.vacancies,
 		"deadline": frappe.utils.format_datetime(job.application_deadline, "dd MMM yyyy, h:mm a 'IST'") if job.application_deadline else "",
 		"posting_link": get_advertisement_url(job.name),
+		# Opens the uploaded JD (after login), or the posting when there is none:
+		# pathways.api.job_opening.open_job_description.
+		"jd_view_link": frappe.utils.get_url(
+			f"/api/method/pathways.api.job_opening.open_job_description?job_opening={quote(job.name)}"
+		),
 		"job_link": frappe.utils.get_url(f"/pathways/jobs/{job.name}"),
 	}
 

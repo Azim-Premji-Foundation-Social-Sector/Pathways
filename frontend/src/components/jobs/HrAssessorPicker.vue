@@ -16,7 +16,7 @@
     </ul>
     <UserPicker
       v-if="modelValue.length < limit"
-      :users="users"
+      :users="pickable(users)"
       :exclude="modelValue"
       placeholder="Add an HR assessor by name or email"
       @select="add"
@@ -30,6 +30,7 @@ import { onMounted, ref } from 'vue'
 import { FeatherIcon } from 'frappe-ui'
 import UserPicker from '@/components/common/UserPicker.vue'
 import { interviewService } from '@/services/interviews'
+import { pickable } from '@/utils/committeeRoles'
 
 const props = defineProps({
   modelValue: { type: Array, default: () => [] },
