@@ -3,7 +3,7 @@
 
 """Data for the shortlisting-scores browser test (ui/shortlisting_scores.spec.js).
 
-run(): two committee members, a closed Admin job with its committee and two
+run(): two committee members, a recruiter, a closed Admin job with its committee and two
 eligible candidates, no scores yet, and a signed-in session per member.
 Re-running starts the job over. cleanup() removes it all. Developer-mode
 sites only."""
@@ -17,6 +17,8 @@ ROLE = "Pathways Shortlisting Committee Member"
 MEMBERS = {"asha": "e2e-ss-asha@example.com", "bala": "e2e-ss-bala@example.com"}
 JOB_TITLE = "E2E Shortlisting Scores Post"
 CANDIDATES = ("E2E Candidate Asha Rao", "E2E Candidate Vikram Das")
+# Full-access staff user for ui/applications_list_access.spec.js.
+RECRUITER = ("e2e-ss-recruiter@example.com", "Pathways Recruiter")
 
 
 def _guard():
@@ -65,6 +67,14 @@ def run():
 		if ROLE not in frappe.get_roles(email):
 			user.add_roles(ROLE)
 
+	email, role = RECRUITER
+	if not frappe.db.exists("User", email):
+		frappe.get_doc(
+			{"doctype": "User", "email": email, "first_name": "E2E Recruiter", "user_type": "System User", "send_welcome_email": 0}
+		).insert(ignore_permissions=True)
+	if role not in frappe.get_roles(email):
+		frappe.get_doc("User", email).add_roles(role)
+
 	job = frappe.get_doc(
 		{
 			"doctype": "Job Opening", "job_title": JOB_TITLE, "track": "Admin", "employment_type": "Permanent", "vacancies": 1,
@@ -96,6 +106,7 @@ def run():
 		apps.append(app.name)
 
 	sids = {key: _session(email) for key, email in MEMBERS.items()}
+	sids["recruiter"] = _session(RECRUITER[0])
 	# bench execute commits when this returns, before the browser signs in.
 	print(json.dumps({"job": job.name, "applications": apps, "sids": sids}))
 
@@ -103,7 +114,7 @@ def run():
 def cleanup():
 	_guard()
 	_wipe()
-	for email in MEMBERS.values():
+	for email in (*MEMBERS.values(), RECRUITER[0]):
 		frappe.db.delete("Sessions", {"user": email})
 		if frappe.db.exists("User", email):
 			frappe.delete_doc("User", email, ignore_permissions=True, force=True)

@@ -34,7 +34,14 @@
           <Button size="sm" icon-left="archive" :link="applicationService.documentsZipUrl({ applications: rows.map((r) => r.name) })">
             Download Documents
           </Button>
-          <Button size="sm" variant="solid" icon-left="refresh-cw" :class="BTN_BRAND" @click="openBulkStatus(rows, clear)">
+          <Button
+            v-if="canChangeStatus"
+            size="sm"
+            variant="solid"
+            icon-left="refresh-cw"
+            :class="BTN_BRAND"
+            @click="openBulkStatus(rows, clear)"
+          >
             Change Status
           </Button>
           <Button
@@ -189,6 +196,10 @@ import { useSessionStore } from '@/stores/session'
 import { callMethod } from '@/services/api'
 
 const session = useSessionStore()
+// Only users with write on Application may change statuses by hand
+// (Role Permissions; committee members only read). The server checks
+// each application again in bulk_set_application_status.
+const canChangeStatus = computed(() => session.can('Application', 'write'))
 const showImport = ref(false)
 const applications = useApplicationList()
 
@@ -268,7 +279,18 @@ const filters = computed(() => {
       value: eligibilityOf,
       options: ELIGIBILITY.map((e) => ({ ...e, count: byEligibility[e.value] || 0 })),
     },
-    { key: 'status', label: 'Statuses', options: STATUSES.map((s) => ({ label: s, value: s, count: byStatus[s] || 0 })) },
+    {
+      key: 'status',
+      label: 'Statuses',
+      // Read-only users (shortlisting / selection committees) see only the
+      // statuses their applications are in, not the whole offer and
+      // joining pipeline they take no part in.
+      options: STATUSES.filter((s) => canChangeStatus.value || byStatus[s]).map((s) => ({
+        label: s,
+        value: s,
+        count: byStatus[s] || 0,
+      })),
+    },
     ...(interviewStages.loaded
       ? [
           {
