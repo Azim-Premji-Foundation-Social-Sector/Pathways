@@ -210,12 +210,13 @@ import CandidatePortalLayout from '@/layouts/CandidatePortalLayout.vue'
 import MultiSelectFilter from '@/components/common/MultiSelectFilter.vue'
 import { useJobOpenings } from '@/composables/useJobOpenings'
 import { useSessionStore } from '@/stores/session'
+import { candidateLoginUrl } from '@/utils/candidateLogin'
 
 const route = useRoute()
 const router = useRouter()
 const { jobs, loading, fetchJobs } = useJobOpenings()
 const session = useSessionStore()
-const loginUrl = `/login?redirect-to=${encodeURIComponent('/pathways/portal/applications')}`
+const loginUrl = candidateLoginUrl('/portal/applications')
 
 const HOW_TO_APPLY = [
   { icon: 'search', title: 'Find your role', text: 'Read the posting and the official notification, and check the documents you need.' },

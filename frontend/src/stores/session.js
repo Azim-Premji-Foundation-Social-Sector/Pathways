@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { createResource } from 'frappe-ui'
 import { ref, computed } from 'vue'
 import { accessService } from '@/services/access'
+import { CANDIDATE_LOGIN_PATH } from '@/utils/candidateLogin'
 
 export const useSessionStore = defineStore('pathways-session', () => {
   function sessionUser() {
@@ -81,15 +82,25 @@ export const useSessionStore = defineStore('pathways-session', () => {
   const logout = createResource({
     url: 'logout',
     onSuccess() {
+      const wasCandidate = !!access.value.is_candidate
       user.value = null
       access.value = {}
       rolesLoaded.value = false
-      window.location.href = '/login?redirect-to=/pathways'
+      // Candidates go back to the portal's own login page.
+      window.location.href = wasCandidate ? CANDIDATE_LOGIN_PATH : '/login?redirect-to=/pathways'
     },
   })
 
+  // After a sign-in made inside the app (the candidate login page).
+  function refreshUser() {
+    user.value = sessionUser()
+    rolesLoaded.value = false
+    access.value = {}
+  }
+
   return {
     user,
+    refreshUser,
     isLoggedIn,
     access,
     roles,

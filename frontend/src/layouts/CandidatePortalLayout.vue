@@ -229,6 +229,7 @@ import { Button, Dialog, FeatherIcon } from 'frappe-ui'
 import { BTN_BRAND } from '@/utils/buttonStyles'
 import { RouterLink, useRoute } from 'vue-router'
 import { useSessionStore } from '@/stores/session'
+import { candidateLoginUrl } from '@/utils/candidateLogin'
 import { appearance } from '@/utils/theme'
 
 const session = useSessionStore()
@@ -238,7 +239,8 @@ const drawerOpen = ref(false)
 watch(drawerOpen, (open) => (document.body.style.overflow = open ? 'hidden' : ''))
 const confirmLogout = ref(false)
 const route = useRoute()
-const loginUrl = computed(() => `/login?redirect-to=${encodeURIComponent(window.location.pathname)}`)
+// Back to the page they were on (path inside the app, without /pathways).
+const loginUrl = computed(() => candidateLoginUrl(route.path.startsWith('/portal/login') ? '/portal/applications' : route.fullPath))
 const year = new Date().getFullYear()
 
 // Phone menu and the user menu; both close on navigation.

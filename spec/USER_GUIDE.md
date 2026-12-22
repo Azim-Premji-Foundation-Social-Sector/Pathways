@@ -5,7 +5,7 @@ How to run one recruitment in Pathways, from the pre-advertisement green sheet t
 | | |
 |---|---|
 | Staff app | `/pathways` |
-| Candidate portal | `/pathways/portal/jobs` |
+| Candidate portal | `/pathways/portal/jobs` · candidate login `/pathways/portal/login` |
 | Referee form (no login) | `/pathways/referee/<link from email>` |
 | Job feeds | `/jobs-feed.xml` (Indeed) · `/jobs-feed.json` (NLSIU website) |
 | Desk (records, print formats, Error Log) | `/app` |
@@ -30,6 +30,7 @@ Do this once before the first live recruitment.
    - Pathways added *Recruiter → PNCO → CFO → Registrar → VC* only where a track had no post-interview chain. On this site that is Faculty.
    - The existing Admin and Research chains use *Director People Culture* rather than PNCO. Edit them if that is wrong.
    - You can add separate Permanent/Consultant chains using the *Employment type* field.
+   - A sheet copies its chain when submitted. If you change a chain later, open each sheet still under approval and click **Update Steps from Approval Chain** on its Green Sheet card.
 4. **Settings.** User menu → **Settings** (more fields are in Desk → *Pathways Settings*):
 
    | Section | What to set |

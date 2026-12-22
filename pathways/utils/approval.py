@@ -250,6 +250,95 @@ def record_approval_action(doctype, docname, action, remarks=None, channel="Digi
 	return doc.status
 
 
+# ------------------------------------------------- template changed later
+
+
+def _step_key(step):
+	approver_type = step.get("approver_type") or "Role"
+	who = step.get("approver_user") if approver_type == "User" else step.get("approver_role")
+	return (step.sequence, approver_type, who or "", step.get("approver_label") or "")
+
+
+def current_template(doc):
+	"""The template that answers this document's job today (a template made
+	or changed since it was submitted), else the one it was submitted with."""
+	employment_type = frappe.db.get_value("Job Opening", doc.get("job_opening"), "employment_type") if doc.get("job_opening") else None
+	return find_template(doc.get("track"), doc.doctype, employment_type) or doc.get("approval_chain_template")
+
+
+def pending_template_steps(doc):
+	"""Steps still to come according to the current template, when they
+	differ from the document's own (frozen) steps; None otherwise.
+
+	Only steps from the current level on are compared: approvals already
+	given are never touched. Under Approval documents only."""
+	if doc.docstatus != 1 or doc.status != "Under Approval":
+		return None
+	template = current_template(doc)
+	if not template or not frappe.db.exists("Approval Chain Template", template):
+		return None
+	level = doc.current_approval_level
+	ours = [s for s in get_steps(doc) if s.sequence >= level]
+	theirs = sorted((s for s in frappe.get_doc("Approval Chain Template", template).steps if s.sequence >= level), key=lambda s: s.sequence)
+	if not theirs or [_step_key(s) for s in ours] == [_step_key(s) for s in theirs]:
+		return None
+	return template, theirs
+
+
+def can_update_steps(user=None):
+	"""Whoever may edit Approval Chains (Role Permissions) may bring an
+	in-flight document up to date with them."""
+	return bool(frappe.has_permission("Approval Chain Template", "write", user=user))
+
+
+def update_pending_steps(doctype, docname):
+	"""Replace the steps not yet reached with the current template's, keeping
+	every approval already given; the change is noted on the document and
+	the (possibly new) current approver is told. Returns the chain status."""
+	if doctype not in APPROVABLE_DOCTYPES:
+		frappe.throw(_("Approval steps cannot be updated for {0}.").format(doctype))
+	doc = frappe.get_doc(doctype, docname, for_update=True)
+	doc.check_permission("read")
+	if not can_update_steps():
+		frappe.throw(_("Only people who can edit Approval Chains can update a document's approval steps."), frappe.PermissionError)
+	found = pending_template_steps(doc)
+	if not found:
+		frappe.throw(_("The approval steps still to come already match the approval chain."))
+	template, new_steps = found
+
+	level = doc.current_approval_level
+	before = [s.approver_label or describe_approver(s) for s in get_steps(doc) if s.sequence >= level]
+	kept = [s for s in get_steps(doc) if s.sequence < level]
+	doc.set("approval_steps", [])
+	for step in [*kept, *new_steps]:
+		doc.append(
+			"approval_steps",
+			{
+				"sequence": step.sequence,
+				"approver_type": step.get("approver_type") or "Role",
+				"approver_role": step.approver_role,
+				"approver_user": step.approver_user,
+				"approver_label": step.approver_label,
+			},
+		)
+	doc.approval_chain_template = template
+	doc.current_approval_level = new_steps[0].sequence
+	# A system change made after the explicit check above; the document is
+	# submitted, so only these approval fields change.
+	doc.flags.ignore_validate_update_after_submit = True
+	doc.save(ignore_permissions=True)
+
+	after = [s.approver_label or describe_approver(s) for s in new_steps]
+	doc.add_comment(
+		"Info",
+		_("Approval steps still to come updated from {0} by {1}: {2} → {3}.").format(
+			template, frappe.utils.get_fullname(frappe.session.user), ", ".join(before) or "-", ", ".join(after)
+		),
+	)
+	notify_approvers(doc, new_steps[0])
+	return get_chain_status(doc)
+
+
 # -------------------------------------------------------------- reporting
 
 
@@ -313,6 +402,7 @@ def get_chain_status(doc):
 		],
 		"current_level": doc.current_approval_level,
 		"status": doc.status,
+		"template_update": _template_update(doc),
 		"log": [
 			{
 				"sequence": row.sequence,
@@ -404,3 +494,16 @@ def _notify(users, doc, subject):
 		)
 	except Exception:
 		frappe.log_error(title=f"Pathways approval notification failed for {doc.doctype} {doc.name}")
+
+
+def _template_update(doc):
+	"""For the chain card: the steps still to come under the current
+	template, when the document's differ (e.g. a Vice Chancellor step was
+	added to the chain after submission), and whether this user may apply them."""
+	found = pending_template_steps(doc)
+	if not found:
+		return None
+	return {
+		"steps": [s.approver_label or describe_approver(s) for s in found[1]],
+		"can_apply": can_update_steps(),
+	}

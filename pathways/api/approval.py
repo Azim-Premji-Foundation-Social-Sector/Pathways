@@ -27,6 +27,15 @@ def record_approval_action(doctype, docname, action, remarks=None, channel="Digi
 	return _record_approval_action(doctype, docname, action, remarks, channel)
 
 
+@frappe.whitelist(methods=["POST"])
+def update_approval_steps(doctype: str, docname: str):
+	"""Bring an Under Approval document's steps still to come in line with
+	its approval chain (pathways.utils.approval.update_pending_steps)."""
+	from pathways.utils.approval import update_pending_steps
+
+	return update_pending_steps(doctype, docname)
+
+
 @frappe.whitelist()
 def get_approval_chain_status(doctype, docname):
 	if doctype not in APPROVABLE_DOCTYPES:

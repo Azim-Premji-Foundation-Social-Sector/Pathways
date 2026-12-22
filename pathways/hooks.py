@@ -280,7 +280,9 @@ scheduler_events = {
 
 # Request Events
 # ----------------
-# before_request = ["pathways.utils.before_request"]
+# Old candidate login links (/login?redirect-to=/pathways/portal/...) go to
+# the portal's own login page; see pathways/utils/candidate_login.py.
+before_request = ["pathways.utils.candidate_login.redirect_old_login_links"]
 # after_request = ["pathways.utils.after_request"]
 
 # Job Events

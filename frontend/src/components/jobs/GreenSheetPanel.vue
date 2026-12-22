@@ -109,6 +109,28 @@
           <RecruitmentTimeline :steps="timelineSteps" />
         </div>
 
+        <div
+          v-if="data.chain?.template_update"
+          class="flex flex-col gap-2 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+          data-testid="chain-template-update"
+        >
+          <div>
+            The approval chain has changed since this sheet was submitted. Steps still to come under the
+            current chain: <strong>{{ data.chain.template_update.steps.join(' → ') }}</strong>.
+          </div>
+          <div v-if="data.chain.template_update.can_apply">
+            <Button
+              size="sm"
+              variant="solid"
+              :loading="busy === 'steps'"
+              @click="run('steps', () => approvalService.updateApprovalSteps(DOCTYPE, current.name), 'Approval steps updated.')"
+            >
+              Update Steps from Approval Chain
+            </Button>
+          </div>
+          <div v-else class="text-amber-800">Ask a Pathways administrator to update this sheet's steps.</div>
+        </div>
+
         <div class="flex flex-wrap gap-2">
           <template v-if="current.docstatus === 0">
             <Button v-if="perms.can_create" @click="openForm(current)">Edit</Button>

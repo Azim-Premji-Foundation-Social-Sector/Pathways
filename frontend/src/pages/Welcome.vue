@@ -40,6 +40,8 @@
 
       <div class="mt-6 border-t pt-4">
         <RouterLink to="/portal/jobs" class="text-sm font-medium text-brand-700 hover:underline">Browse open positions</RouterLink>
+        <span class="mx-2 text-gray-300">·</span>
+        <RouterLink to="/portal/login" class="text-sm font-medium text-brand-700 hover:underline">Candidate login</RouterLink>
       </div>
     </div>
     <p class="mt-6 text-xs text-gray-400">National Law School of India University, Bengaluru</p>

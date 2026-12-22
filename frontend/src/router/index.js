@@ -234,6 +234,12 @@ const routes = [
     props: true,
   },
   {
+    // Candidates sign in here, not on the site's /login (see utils/candidateLogin.js).
+    path: '/portal/login',
+    name: 'CandidateLogin',
+    component: () => import('@/pages/candidate-portal/CandidateLogin.vue'),
+  },
+  {
     path: '/portal/applications',
     name: 'MyApplications',
     component: () => import('@/pages/candidate-portal/MyApplications.vue'),
@@ -292,7 +298,12 @@ router.beforeEach(async (to) => {
   if (to.name === 'Welcome' && session.isLoggedIn) return { path: '/' }
   if (!session.isLoggedIn && to.path === '/') return { name: 'Welcome' }
 
-  if (!session.isLoggedIn && (to.meta.requiresStaff || to.meta.requiresCandidate)) {
+  // Candidate pages: the portal's own login, which comes back here after.
+  if (!session.isLoggedIn && to.meta.requiresCandidate) {
+    return { name: 'CandidateLogin', query: { next: to.fullPath } }
+  }
+
+  if (!session.isLoggedIn && to.meta.requiresStaff) {
     window.location.href = `/login?redirect-to=${encodeURIComponent('/pathways' + to.fullPath)}`
     return false
   }

@@ -14,6 +14,8 @@ All guides and release documentation for the `pathways` app.
 - [Application detail: Progress](applications/application-detail.md) — Progress bar and Next step for System Manager / Pathways Admin only
 - [Shortlisting: member scores](shortlisting/member-scores.md) — each member scores, the sheet shows the average, the panel decides
 - [Committee & Interviewer Pool](shortlisting/committee-pool.md) — master list of people picked for shortlisting committees, interview panels and HR assessors
+- [Approval steps update](approvals/approval-steps-update.md) — bring a sheet under approval in line with a changed approval chain (e.g. a VC step added later)
+- [Candidate login page](portal/candidate-login.md) — `/pathways/portal/login`; every candidate email and link (old `/login` links too) opens it
 
 ## Releases
 - [Release Process](RELEASE_PROCESS.md)

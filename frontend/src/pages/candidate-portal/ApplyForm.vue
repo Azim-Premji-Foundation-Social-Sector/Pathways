@@ -789,6 +789,7 @@ import { isQuestionVisible, validateApplication } from '@/utils/applicationValid
 import { useJobOpeningDetail } from '@/composables/useJobOpenings'
 import { useApplicationForm } from '@/composables/useApplications'
 import { applicationService } from '@/services/applications'
+import { candidateLoginUrl } from '@/utils/candidateLogin'
 
 const props = defineProps({ id: { type: String, required: true } })
 
@@ -1316,9 +1317,9 @@ const submittedEmail = ref('')
 const candidateId = ref('')
 const loginSent = ref(false)
 const hasAccount = ref(false)
-const loginUrl = '/login?redirect-to=' + encodeURIComponent('/pathways/portal/applications')
+const loginUrl = candidateLoginUrl('/portal/applications')
 // Back to this form after logging in, so a draft can be kept in the account.
-const loginToApplyUrl = computed(() => '/login?redirect-to=' + encodeURIComponent(`/pathways/portal/jobs/${props.id}/apply`))
+const loginToApplyUrl = computed(() => candidateLoginUrl(`/portal/jobs/${props.id}/apply`))
 const submittedAt = ref('')
 const copied = ref(false)
 

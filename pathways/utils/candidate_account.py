@@ -27,6 +27,9 @@ from pathways.utils.db import commit
 from pathways.utils.user import reset_password_link
 
 PORTAL_PATH = "/pathways/portal/applications"
+# The portal's own login page: the site's /login may belong to another app
+# (SLCM) and refuse candidate accounts.
+LOGIN_PATH = "/pathways/portal/login"
 
 
 def _temporary_password(length=12):
@@ -167,7 +170,7 @@ def create_portal_account(candidate):
 			"username": cand.name,
 			"login_mobile": number,
 			"temporary_password": password,
-			"login_link": frappe.utils.get_url(f"/login?redirect-to={PORTAL_PATH}"),
+			"login_link": frappe.utils.get_url(LOGIN_PATH),
 		},
 		candidate={"email": cand.email, "name": cand.full_name},
 	)
@@ -207,8 +210,8 @@ def link_existing_account(candidate):
 			"candidate_name": cand.full_name,
 			"candidate_id": cand.name,
 			"login_email": cand.email,
-			"login_link": frappe.utils.get_url(f"/login?redirect-to={PORTAL_PATH}"),
-			"reset_link": frappe.utils.get_url("/login#forgot"),
+			"login_link": frappe.utils.get_url(LOGIN_PATH),
+			"reset_link": frappe.utils.get_url(f"{LOGIN_PATH}?forgot=1"),
 		},
 		candidate={"email": cand.email, "name": cand.full_name},
 	)
@@ -250,6 +253,50 @@ def send_my_password_reset():
 	frappe.cache.hset("redirect_after_login", user, PORTAL_PATH)
 	reset_password_link(doc, send_email=True)
 	return {"email": _mask_email(doc.email)}
+
+
+def _login_user(login):
+	"""The User an email, Candidate ID (username) or mobile number typed on
+	the candidate login page belongs to, or None."""
+	login = (login or "").strip()
+	if not login:
+		return None
+	if "@" in login:
+		return frappe.db.get_value("User", {"name": login}, "name") or frappe.db.get_value("User", {"email": login}, "name")
+	user = frappe.db.get_value("User", {"username": login}, "name")
+	if user:
+		return user
+	number = normalize_mobile(login)
+	return frappe.db.get_value("User", {"mobile_no": number}, "name") if number else None
+
+
+# Public: the candidate login page's "Forgot password?" works signed out.
+# It only ever emails the account's own address, answers the same whether
+# or not an account was found, and is rate-limited per IP.
+@frappe.whitelist(allow_guest=True, methods=["POST"])  # nosemgrep: guest-whitelisted-method
+@rate_limit(limit=5, seconds=60 * 60)
+def send_candidate_password_reset(login: str):
+	"""Candidate login > Forgot password: email a reset link to the candidate
+	whose email, Candidate ID or mobile number was typed. Staff logins are
+	never reset from here; they use the main login page."""
+	if not isinstance(login, str) or len(login) > 140:
+		frappe.throw(_("Enter your email, mobile number or Candidate ID."))
+	user = _login_user(login)
+	if (
+		user
+		and frappe.db.get_value("User", user, "enabled")
+		and frappe.db.get_value("User", user, "user_type") == "Website User"
+		and CANDIDATE_ROLE in frappe.get_roles(user)
+	):
+		doc = frappe.get_doc("User", user)
+		try:
+			doc.validate_reset_password()
+			frappe.cache.hset("redirect_after_login", user, PORTAL_PATH)
+			reset_password_link(doc, send_email=True)
+		except frappe.ValidationError:
+			# Same answer as for an unknown login: never reveal an account.
+			frappe.clear_messages()
+	return {"message": _("If a candidate account matches, a password reset link has been emailed to it.")}
 
 
 def _mask_email(email):
