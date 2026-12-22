@@ -115,3 +115,31 @@ class TestShortlisterStatusHidden(IntegrationTestCase):
 		_committee("Selection Committee", self.job, self.shortlister)
 		self.assertEqual(self._list_row(self.shortlister).status, "Interview Scheduled")
 		self.assertEqual(self._as(self.shortlister, get_application_status, self.app)["status"], "Interview Scheduled")
+
+
+class TestCommitteeJobView(TestShortlisterStatusHidden):
+	"""A shortlisting committee member's job page: the job description and a
+	link to the applications, nothing a recruiter sets up or sends."""
+
+	def test_shortlister_gets_committee_view(self):
+		from pathways.api.job_opening import get_job_opening, get_job_opening_permissions
+
+		detail = self._as(self.shortlister, get_job_opening, self.job)
+		self.assertTrue(detail["committee_view"])
+		self.assertNotIn("application_counts", detail)
+		self.assertNotIn("shortlisting", detail)
+		self.assertEqual(detail["job_title"], "Status Hidden Post")
+		perms = self._as(self.shortlister, get_job_opening_permissions, self.job)
+		self.assertTrue(perms["committee_view"])
+		self.assertFalse(perms["can_write"])
+
+		staff = get_job_opening(self.job)
+		self.assertFalse(staff["committee_view"])
+		self.assertIn("application_counts", staff)
+		self.assertIn("shortlisting", staff)
+
+	def test_shortlister_cannot_send_regrets(self):
+		from pathways.api.scoring import send_regret_emails
+
+		with self.assertRaises(frappe.PermissionError):
+			self._as(self.shortlister, send_regret_emails, self.job)

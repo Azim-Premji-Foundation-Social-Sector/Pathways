@@ -554,8 +554,12 @@ def send_regret_emails(job_opening, groups=None):
 	"""Workflow: regrets to everyone screened out of a job, sent together.
 	groups: ["not_eligible", "not_shortlisted"] (both by default). Applications
 	that already had a regret are skipped."""
-	if not can_shortlist(job_opening):
-		frappe.throw(_("Only the shortlisting committee for this job can send regrets."), frappe.PermissionError)
+	from pathways.permissions import hides_application_status
+
+	# Regrets go out on where candidates stand, which committee-only members
+	# do not see: recruiters (full access) send them.
+	if not can_shortlist(job_opening) or hides_application_status(job_opening):
+		frappe.throw(_("Only recruiters can send regret emails."), frappe.PermissionError)
 	if not frappe.db.get_value("Recruitment Email Rule", "shortlisting_regret", "enabled"):
 		frappe.throw(_("The 'Regret after screening' email is switched off in Email Setup."))
 	groups = set(frappe.parse_json(groups) if isinstance(groups, str) else (groups or ["not_eligible", "not_shortlisted"]))

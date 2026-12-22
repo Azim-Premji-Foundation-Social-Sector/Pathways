@@ -37,6 +37,39 @@
     </PageHeader>
     <div class="flex-1 overflow-y-auto bg-gray-50">
       <div v-if="loading && !job" class="p-6 text-sm text-gray-500">Loading...</div>
+      <!-- Shortlisting committee members: the job description and this job's applications only -->
+      <div v-else-if="job && job.committee_view" class="flex flex-col gap-6 p-6" data-testid="committee-job-view">
+        <div class="flex flex-wrap items-center gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3.5">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700">
+            <FeatherIcon name="file-text" class="h-5 w-5" />
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-bold text-brand-700">Applications for this post</div>
+            <div class="text-xs text-gray-700">Read the job description below, then review and score the applications.</div>
+          </div>
+          <Button
+            variant="solid"
+            icon-left="arrow-right"
+            class="!bg-brand-700 !text-white hover:!bg-brand-800"
+            @click="router.push({ path: '/applications', query: { job: props.id } })"
+          >
+            Open applications
+          </Button>
+        </div>
+        <SectionCard title="Job Description" icon="file-text">
+          <div v-if="job.jd_text" class="prose prose-sm max-w-none text-gray-800" v-html="job.jd_text" />
+          <div v-else-if="!job.jd_attachment" class="text-sm text-gray-500">No description provided.</div>
+          <a
+            v-if="job.jd_attachment"
+            :href="jdViewUrl"
+            target="_blank"
+            rel="noopener"
+            class="mt-4 inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+          >
+            <FeatherIcon name="paperclip" class="h-3.5 w-3.5" />{{ job.jd_attachment.split('/').pop() }}
+          </a>
+        </SectionCard>
+      </div>
       <div v-else-if="job" class="flex flex-col gap-6 p-6">
         <!-- Key facts -->
         <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -253,6 +286,11 @@ const FACT_THEMES = {
   gray: { card: 'border-gray-200 bg-gray-50', icon: 'bg-gray-200 text-gray-600' },
   blue: { card: 'border-blue-200 bg-blue-50', icon: 'bg-blue-100 text-blue-700' },
 }
+
+// Opens the JD in the browser, as the committee email's link does.
+const jdViewUrl = computed(
+  () => `/api/method/pathways.api.job_opening.open_job_description?job_opening=${encodeURIComponent(props.id)}`,
+)
 
 const facts = computed(() => {
   const j = job.value

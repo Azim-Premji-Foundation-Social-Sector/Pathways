@@ -19,6 +19,7 @@ from frappe import _
 from frappe.rate_limiter import rate_limit
 
 from pathways.pathways.doctype.job_opening.job_opening import can_override_status
+from pathways.permissions import hides_application_status
 
 
 @frappe.whitelist()
@@ -51,6 +52,13 @@ def get_job_opening(job_opening):
 		if doc.position
 		else None
 	)
+	detail["committee_view"] = hides_application_status(doc.name)
+	if detail["committee_view"]:
+		# Shortlisting committee members (only that, on this job) read the job
+		# description and score applications; the counts by status, the
+		# committee set-up, the sheet and regrets are the recruiters'.
+		detail.pop("application_counts", None)
+		detail.pop("shortlisting", None)
 	return detail
 
 
@@ -206,6 +214,9 @@ def get_job_opening_permissions(job_opening):
 		# System Managers may set any status without Green Sheet approval
 		# (see JobOpening.validate_status_transition).
 		"can_override_status": can_override_status(),
+		# Shortlisting committee only: the page shows the job description and
+		# a link to the job's applications (see get_job_opening).
+		"committee_view": hides_application_status(job_opening),
 	}
 
 

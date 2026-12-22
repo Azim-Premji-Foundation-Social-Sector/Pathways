@@ -4,6 +4,16 @@
 
 ## Behaviour
 - Committee members can open the job page (`/pathways/jobs/<job>`) of the jobs whose committee they sit on. The shortlisting committee email links there, and so does the application page's **Open job** button. The page is read-only for them: no Edit or Advertise, and staff-only panels (interviews, green sheets, selection) stay hidden.
+- **Shortlisting committee members** (only that on the job: not also on its selection committee, tagged, or full-access staff) get a committee view of the job page (since 2026-12-22). It shows only the **Job Description** (the JD opens in the browser) and an **Open applications** button (`/pathways/applications?job=<job>`). The server marks it with `committee_view` (`get_job_opening`, `get_job_opening_permissions`). For them `get_job_opening` drops the application counts by status and the shortlisting summary, so the following are not shown:
+  - the application form set-up;
+  - the shortlisting stats and committee box (no Edit committee);
+  - the shortlisting sheet;
+  - regret emails;
+  - notices, publishing and the position card.
+
+  They score from the application page as before.
+- **Regret emails** are sent by recruiters (full access). `send_regret_emails` refuses committee-only members.
+- **Edit committee** shows only with *write* on Shortlisting Committee (Role Permissions). The shipped role has read only; if a site grants the committee role write there, remove it.
 - Other jobs stay closed to them. The job list and search show only their committees' jobs.
 - The **"available here"** link in the shortlisting committee email (`jd_view_link`) opens the job's **uploaded JD** directly, shown in the browser (`pathways.api.job_opening.open_job_description`):
   - Logged out: the login page first, then back to the JD. Guests get only that redirect, nothing else (rate-limited).

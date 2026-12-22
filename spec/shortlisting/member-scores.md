@@ -1,7 +1,7 @@
 # Shortlisting: scores by member, average and panel decision
 
 **Where:** application page › Shortlisting Score card; job page › Shortlisting sheet › **View** (Scores / Full sheet) and **Excel**.
-**Who:** members of the job's Shortlisting Committee, and staff with full access to applications.
+**Who:** members of the job's Shortlisting Committee score on the application page. Staff with full access to applications also use the job page's sheet. Since 2026-12-22, committee-only members see only the JD and the applications on the job page (spec/access/committee-job-access.md).
 
 ## Behaviour
 - **Each member scores separately.** On the application page a member enters their own rubric scores and clicks **Save my score**. This saves their scores only: no decision, no status change. Saving again updates their score; there is one score per member per candidate.

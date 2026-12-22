@@ -88,7 +88,9 @@ test.describe.serial("Shortlisting scores by member", () => {
 
 	test("the sheet shows each member, the average and the decision", async ({ page, baseURL }) => {
 		const problems = watch(page);
-		await signIn(page, "asha", baseURL);
+		// The sheet is on the recruiter's job page; committee members see only the
+		// job description and the applications there (committee_job_view.spec.js).
+		await signIn(page, "recruiter", baseURL);
 		await page.goto(`/pathways/jobs/${DATA.job}`);
 		await page.getByRole("button", { name: "View", exact: true }).click();
 		const dialog = page.getByRole("dialog");
