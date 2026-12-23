@@ -33,9 +33,11 @@ class PathwaysEmployee(Document):
 			)
 
 
-@frappe.whitelist()
-def create_employee_from_application(application_name):
+@frappe.whitelist(methods=["POST"])
+def create_employee_from_application(application_name: str):
 	"""Explicit, gate-checked Employee creation entry point."""
+	frappe.has_permission("Pathways Employee", "create", throw=True)
+	frappe.has_permission("Application", "write", doc=application_name, throw=True)
 	application = frappe.get_doc("Application", application_name)
 	candidate = frappe.get_doc("Candidate", application.candidate)
 	job_opening = frappe.get_doc("Job Opening", application.job_opening)

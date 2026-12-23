@@ -87,7 +87,7 @@ def get_email_setup():
 
 
 @frappe.whitelist(methods=["POST"])
-def save_email_account(data):
+def save_email_account(data: dict | str):
 	"""Create or update the outgoing account. Frappe tests the SMTP login on
 	save, so wrong details fail here with the server's message."""
 	_require_manager()
@@ -127,7 +127,7 @@ def save_email_account(data):
 
 
 @frappe.whitelist(methods=["POST"])
-def send_test_email(recipient):
+def send_test_email(recipient: str):
 	"""Send right away (not queued) so the result is known on screen."""
 	_require_manager()
 	if not frappe.utils.validate_email_address(recipient):
@@ -144,7 +144,7 @@ def send_test_email(recipient):
 
 
 @frappe.whitelist(methods=["POST"])
-def save_email_rule(event, data):
+def save_email_rule(event: str, data: dict | str):
 	_require_manager()
 	if isinstance(data, str):
 		data = frappe.parse_json(data)
@@ -183,7 +183,7 @@ def save_email_rule(event, data):
 
 
 @frappe.whitelist(methods=["POST"])
-def toggle_email_rule(event, enabled):
+def toggle_email_rule(event: str, enabled: bool):
 	_require_manager()
 	frappe.db.set_value("Recruitment Email Rule", event, "enabled", frappe.utils.cint(enabled))
 	return {"event": event, "enabled": frappe.utils.cint(enabled)}
@@ -211,7 +211,7 @@ def _recent_emails(limit=20):
 
 
 @frappe.whitelist(methods=["POST"])
-def remove_rule_attachment(event, file):
+def remove_rule_attachment(event: str, file: str):
 	"""Remove a file uploaded on an email rule."""
 	_require_manager()
 	if frappe.db.get_value("File", file, ["attached_to_doctype", "attached_to_name"]) != ("Recruitment Email Rule", event):
@@ -221,7 +221,7 @@ def remove_rule_attachment(event, file):
 
 
 @frappe.whitelist(methods=["POST"])
-def create_email_template(name, subject, response=""):
+def create_email_template(name: str, subject: str, response: str = ""):
 	"""A new Email Template from the Email Setup page (same as Desk)."""
 	_require_manager()
 	name = (name or "").strip()
@@ -258,7 +258,7 @@ def _sample_context():
 
 
 @frappe.whitelist()
-def preview_email_rule(event):
+def preview_email_rule(event: str):
 	"""The email as it would be sent: rendered subject and message, the
 	people it would go to, and its attachments."""
 	_require_manager()
@@ -295,7 +295,7 @@ def preview_email_rule(event):
 
 
 @frappe.whitelist(methods=["POST"])
-def delete_email_rule(event):
+def delete_email_rule(event: str):
 	"""Remove an email: it is no longer sent. Its template is kept."""
 	_require_manager()
 	for file in frappe.get_all("File", filters={"attached_to_doctype": "Recruitment Email Rule", "attached_to_name": event}, pluck="name"):
@@ -305,7 +305,7 @@ def delete_email_rule(event):
 
 
 @frappe.whitelist(methods=["POST"])
-def save_reply_to(email):
+def save_reply_to(email: str):
 	"""Where replies to recruitment emails go (Pathways Settings >
 	Recruitment Contact Email)."""
 	_require_manager()

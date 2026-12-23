@@ -230,6 +230,6 @@ def panel_recommendation(job_opening, sheet=None):
 	)
 
 
-@frappe.whitelist()
-def record_approval_action(green_sheet_name, action, remarks=None, channel="Digital"):
+@frappe.whitelist(methods=["POST"])
+def record_approval_action(green_sheet_name: str, action: str, remarks: str | None = None, channel: str = "Digital"):
 	return _record_approval_action(DOCTYPE, green_sheet_name, action, remarks, channel)

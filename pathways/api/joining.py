@@ -80,7 +80,7 @@ def list_joinings():
 
 
 @frappe.whitelist()
-def start_onboarding(offer):
+def start_onboarding(offer: str):
 	"""Backfill for an offer accepted before onboarding was automatic."""
 	if not frappe.has_permission("Joining", "create"):
 		frappe.throw(_("You are not allowed to create joinings."), frappe.PermissionError)
@@ -90,7 +90,7 @@ def start_onboarding(offer):
 
 
 @frappe.whitelist()
-def get_joining(name):
+def get_joining(name: str):
 	doc = frappe.get_doc("Joining", name)
 	doc.check_permission("read")
 	app = frappe.db.get_value("Application", doc.application, ["application_id", "candidate", "job_opening", "status"], as_dict=True) or {}
@@ -121,7 +121,7 @@ def get_joining(name):
 
 
 @frappe.whitelist()
-def save_joining(name, values):
+def save_joining(name: str, values: dict | str):
 	doc = frappe.get_doc("Joining", name)
 	doc.check_permission("write")
 	values = frappe.parse_json(values) or {}
@@ -133,7 +133,7 @@ def save_joining(name, values):
 
 
 @frappe.whitelist()
-def set_status(name, status, values=None):
+def set_status(name: str, status: str, values: dict | str | None = None):
 	"""Confirm / mark Joined / No-show / back to Draft. `values` may carry
 	the edited fields so "Save & confirm" is one step."""
 	if status not in STATUSES:

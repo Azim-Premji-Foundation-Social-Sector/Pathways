@@ -16,5 +16,5 @@ class RecruitmentEmailRule(Document):
 			emails = [e.strip() for e in (self.get(field) or "").replace(";", ",").split(",") if e.strip()]
 			for email in emails:
 				if not validate_email_address(email):
-					frappe.throw(_("{0}: {1} is not a valid email address.").format(self.meta.get_label(field), email))
+					frappe.throw(_("{0}: {1} is not a valid email address.").format(_(self.meta.get_label(field)), email))
 			self.set(field, ", ".join(emails))

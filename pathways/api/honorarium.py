@@ -102,7 +102,7 @@ def _honorarium_row(job_opening, committee, member):
 
 
 @frappe.whitelist(methods=["POST"])
-def send_panel_thanks(job_opening):
+def send_panel_thanks(job_opening: str):
 	"""Thank each panellist of the job's Selection Committee once (the
 	panel_thanks email) and open their record (an honorarium only for
 	external experts). Panellists already thanked are skipped, so this can be run again
@@ -171,7 +171,7 @@ def missing_details(doc):
 
 
 @frappe.whitelist()
-def get_honoraria(job_opening=None, status=None):
+def get_honoraria(job_opening: str | None = None, status: str | None = None):
 	_require("read")
 	filters = {"is_external": 1}
 	if job_opening:
@@ -199,7 +199,7 @@ def get_honoraria(job_opening=None, status=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def update_honorarium(name, **fields):
+def update_honorarium(name: str, **fields):
 	"""Save the amount, PAN, bank details, documents and remarks entered on
 	the Honorarium page. Files replaced or removed are deleted, so the
 	Finance email attaches only the current ones."""
@@ -248,7 +248,7 @@ def _ready(name):
 
 
 @frappe.whitelist()
-def preview_finance_email(name):
+def preview_finance_email(name: str):
 	"""The honorarium_to_finance email as Send would send it. To / CC come
 	from Email Setup; the page lets them (and BCC) be changed before sending."""
 	from pathways.utils.communication import preview_event
@@ -260,7 +260,7 @@ def preview_finance_email(name):
 
 
 @frappe.whitelist(methods=["POST"])
-def send_to_finance(names, to=None, cc=None, bcc=None, remember=0):
+def send_to_finance(names: list | str, to: list | str | None = None, cc: list | str | None = None, bcc: list | str | None = None, remember: bool = False):
 	"""Email each record's details and documents to the Finance team (one
 	email per external expert, to exactly the To / CC / BCC given; Email
 	Setup's when not given) and mark it Sent to Finance. remember=1 saves
@@ -325,7 +325,7 @@ def send_to_finance(names, to=None, cc=None, bcc=None, remember=0):
 
 
 @frappe.whitelist()
-def export_honoraria(job_opening=None, status=None):
+def export_honoraria(job_opening: str | None = None, status: str | None = None):
 	"""The list as Excel."""
 	from io import BytesIO
 

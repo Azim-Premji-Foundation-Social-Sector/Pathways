@@ -9,6 +9,7 @@ interview schedule for the panel."""
 
 import frappe
 from frappe import _
+from frappe.rate_limiter import rate_limit
 from frappe.utils import add_to_date, cint, flt, get_datetime, get_url
 
 from pathways.permissions import CANDIDATE_ROLE, SELECTION_ROLE, has_full_access
@@ -61,7 +62,7 @@ def _is_panel_member(job_opening, user=None):
 
 
 @frappe.whitelist()
-def get_job_interviews(job_opening):
+def get_job_interviews(job_opening: str):
 	"""Job page > Interviews: the candidates in the interview stage, each
 	with their rounds, and the job's Selection Committee."""
 	manage = _can_manage()
@@ -220,7 +221,7 @@ def get_panel_options():
 
 
 @frappe.whitelist(methods=["POST"])
-def save_selection_committee(job_opening, members, scheduled_date=None, scheduled_time=None):
+def save_selection_committee(job_opening: str, members: list | str, scheduled_date: str | None = None, scheduled_time: str | None = None):
 	"""Create or update the job's Selection Committee (workflow step 15).
 	members: [{member, designation_label, is_external_expert}]. The doctype
 	enforces the 3-5 size; members get the Selection Committee role."""
@@ -279,8 +280,8 @@ def _time_label(value):
 
 @frappe.whitelist(methods=["POST"])
 def schedule_interviews(
-	job_opening, applications, round_type, start, slot_minutes=0, mode="Video Conference", meeting_link=None,
-	meeting_platform=None, rsvp_deadline=None, send_invite=1, location=None, create_meet=0, cc=None, hr_assessors=None, bcc=None,
+	job_opening: str, applications: list | str, round_type: str, start: str, slot_minutes: int = 0, mode: str = "Video Conference", meeting_link: str | None = None,
+	meeting_platform: str | None = None, rsvp_deadline: str | None = None, send_invite: bool = True, location: str | None = None, create_meet: bool = False, cc: list | str | None = None, hr_assessors: list | str | None = None, bcc: list | str | None = None,
 ):
 	"""Schedule (or reschedule) one round for several candidates. Each
 	candidate gets the next slot: start, start + slot, ... The invite (Round
@@ -622,7 +623,7 @@ def _send_invite(iv, app, meeting_platform=None, rsvp_deadline=None, updated=Fal
 
 
 @frappe.whitelist(methods=["POST"])
-def resend_invite(interview, meeting_platform=None, rsvp_deadline=None, cc=None, bcc=None):
+def resend_invite(interview: str, meeting_platform: str | None = None, rsvp_deadline: str | None = None, cc: list | str | None = None, bcc: list | str | None = None):
 	_require_manage()
 	cc, bcc = _copies(cc, bcc)
 	iv = frappe.get_doc("Interview", interview)
@@ -631,7 +632,7 @@ def resend_invite(interview, meeting_platform=None, rsvp_deadline=None, cc=None,
 
 
 @frappe.whitelist(methods=["POST"])
-def set_interview_status(interview, status, reason=None, notify=0, cc=None, bcc=None):
+def set_interview_status(interview: str, status: str, reason: str | None = None, notify: bool = False, cc: list | str | None = None, bcc: list | str | None = None):
 	"""Mark an interview Completed or Cancelled. A completed Final moves the
 	application to Interview Completed. Cancelling can email the candidate."""
 	_require_manage()
@@ -672,7 +673,7 @@ def set_interview_status(interview, status, reason=None, notify=0, cc=None, bcc=
 
 
 @frappe.whitelist()
-def get_email_recipients(round_type=None, job_openings=None, cancelled=0):
+def get_email_recipients(round_type: str | None = None, job_openings: list | str | None = None, cancelled: bool = False):
 	"""Who an interview email goes to, for the dialogs: the candidate, the
 	rule's other recipients and CC (Email Setup), and people worth copying
 	(the jobs' Selection Committee, the recruitment contact)."""
@@ -730,8 +731,8 @@ def _record_change(iv, new_start, note=None):
 
 @frappe.whitelist(methods=["POST"])
 def update_interview(
-	interview, start=None, minutes=None, mode=None, meeting_platform=None, meeting_link=None, location=None,
-	rsvp_deadline=None, create_meet=0, send_invite=1, note=None, cc=None, hr_assessors=None, bcc=None,
+	interview: str, start: str | None = None, minutes: int | None = None, mode: str | None = None, meeting_platform: str | None = None, meeting_link: str | None = None, location: str | None = None,
+	rsvp_deadline: str | None = None, create_meet: bool = False, send_invite: bool = True, note: str | None = None, cc: list | str | None = None, hr_assessors: list | str | None = None, bcc: list | str | None = None,
 ):
 	"""Reschedule or edit one open interview. A new time marks it Rescheduled
 	and asks the candidate to reply again; the updated invite says it
@@ -908,8 +909,11 @@ def _notify_rsvp(iv, app, response, reason=None, preferred=None):
 	send_event(RSVP_EVENT, "Interview", iv.name, context)
 
 
-@frappe.whitelist(allow_guest=True, methods=["GET"])
-def rsvp_from_email(interview=None, response=None, token=None):
+# Old invite emails link here while signed out; it only redirects to the
+# portal, where the candidate signs in to reply. Nothing is recorded.
+@frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
+@rate_limit(limit=60, seconds=10 * 60)
+def rsvp_from_email(interview: str | None = None, response: str | None = None, token: str | None = None):
 	"""Links in invites sent before replies moved to the portal: nothing is
 	recorded here; the candidate is sent to the portal to sign in and reply."""
 	application = frappe.db.get_value("Interview", interview, "application") if interview else None
@@ -922,7 +926,7 @@ def rsvp_from_email(interview=None, response=None, token=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def respond_rsvp(interview, response, reason=None, preferred_slots=None):
+def respond_rsvp(interview: str, response: str, reason: str | None = None, preferred_slots: list | str | None = None):
 	"""Candidate portal: Confirm, Request reschedule (reason + 1-3 preferred
 	times) or Withdraw (optional reason) for one open interview. The
 	recruitment team is emailed; a new time from them resets the reply."""
@@ -969,7 +973,7 @@ def respond_rsvp(interview, response, reason=None, preferred_slots=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def decide_reschedule_request(interview, decision, preferred_time=None, note=None, send_invite=1, cc=None, bcc=None):
+def decide_reschedule_request(interview: str, decision: str, preferred_time: str | None = None, note: str | None = None, send_invite: bool = True, cc: list | str | None = None, bcc: list | str | None = None):
 	"""Interviews > Reschedule requests: the recruitment team answers a
 	candidate's request for another time.
 
@@ -1342,7 +1346,7 @@ def _note_doc(job_opening, create=True):
 
 
 @frappe.whitelist(methods=["POST"])
-def set_final_shortlist(job_opening, applications, shortlisted=1, remarks=None):
+def set_final_shortlist(job_opening: str, applications: list | str, shortlisted: bool = True, remarks: str | None = None):
 	"""Job page > Interviews: add candidates to (or take them off) the
 	final shortlist after Round 1. The application status is not changed:
 	the list lives on the job's Shortlisting Note, so every status filter
@@ -1395,7 +1399,7 @@ def set_final_shortlist(job_opening, applications, shortlisted=1, remarks=None):
 
 
 @frappe.whitelist()
-def get_shortlisting_note(job_opening):
+def get_shortlisting_note(job_opening: str):
 	"""The job's Shortlisting Note for the editor (recruitment team) or to
 	read (the job's panel)."""
 	if not (_can_shortlist() or _can_manage() or _is_panel_member(job_opening)):
@@ -1421,7 +1425,7 @@ def get_shortlisting_note(job_opening):
 
 
 @frappe.whitelist(methods=["POST"])
-def save_shortlisting_note(job_opening, note=None, attachments=None, remarks=None, prepared_by=None):
+def save_shortlisting_note(job_opening: str, note: str | None = None, attachments: list | str | None = None, remarks: dict | str | None = None, prepared_by: str | None = None):
 	"""Save the note text, its attachments [{label, attachment}] and the
 	remarks per shortlisted candidate {application: remarks}."""
 	_require_shortlist()
@@ -1454,11 +1458,11 @@ def shortlisting_note_pdf(job_opening):
 	html = frappe.db.get_value("Print Format", "Shortlisting Note", "html")
 	from frappe.utils.pdf import get_pdf
 
-	return get_pdf(frappe.render_template(html, {"doc": doc, "frappe": frappe}), {"page-size": "A4"})
+	return get_pdf(frappe.render_template(html, {"doc": doc}), {"page-size": "A4"})
 
 
 @frappe.whitelist()
-def download_shortlisting_note(job_opening):
+def download_shortlisting_note(job_opening: str):
 	if not (_can_shortlist() or _can_manage()):
 		frappe.throw(_("Not permitted."), frappe.PermissionError)
 	job_title = frappe.db.get_value("Job Opening", job_opening, "job_title")
@@ -1471,7 +1475,7 @@ def download_shortlisting_note(job_opening):
 
 
 @frappe.whitelist()
-def get_hr_interaction(application):
+def get_hr_interaction(application: str):
 	"""Application page: the Round 1 (HR interaction) interviews, their
 	assessors and what each recorded."""
 	app = frappe.get_doc("Application", application)
@@ -1631,7 +1635,7 @@ def schedule_xlsx(job_opening, round_type="Final", interview_date=None):
 
 
 @frappe.whitelist()
-def export_interview_schedule(job_opening, round_type="Final", interview_date=None, file_format="xlsx"):
+def export_interview_schedule(job_opening: str, round_type: str = "Final", interview_date: str | None = None, file_format: str = "xlsx"):
 	"""Job page > Interviews > Interview schedule: Excel or PDF, per job and
 	(optionally) interview day."""
 	if not (_can_manage() or _is_panel_member(job_opening)):

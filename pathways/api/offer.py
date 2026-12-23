@@ -262,7 +262,7 @@ def render_letter(offer):
 	try:
 		body = frappe.render_template(body_template, context)
 	except Exception as e:
-		frappe.throw(_("The template {0} could not be filled in: {1}").format(offer.appointment_order_template, e))
+		frappe.throw(_("The template {0} could not be filled in: {1}").format(offer.appointment_order_template, str(e)))
 	signed = offer.status in ("Signed by Registrar", *CANDIDATE_VISIBLE_STATUSES)
 	return frappe.render_template(
 		LETTER_WRAPPER,
@@ -375,7 +375,7 @@ def get_offer_candidates():
 
 
 @frappe.whitelist()
-def get_offer_for_application(application):
+def get_offer_for_application(application: str):
 	"""ApplicationDetail's Offer card: the existing offer, or whether one can
 	be created for this application."""
 	frappe.get_doc("Application", application).check_permission("read")
@@ -429,7 +429,7 @@ def _suggest_template(track, employment_type, designation):
 
 
 @frappe.whitelist(methods=["POST"])
-def create_offer(application, data=None):
+def create_offer(application: str, data: dict | str | None = None):
 	"""Draft offer for a selected application (workflow step 26). The
 	green-sheet gate is enforced by the DocType controller."""
 	if not frappe.has_permission(DOCTYPE, "create"):
@@ -460,7 +460,7 @@ def create_offer(application, data=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def update_offer(name, data):
+def update_offer(name: str, data: dict | str):
 	doc = _get(name, "write")
 	if doc.status not in DRAFT_STATUSES:
 		frappe.throw(_("Only a draft can be edited. Ask the reviewer or signatory to return it for changes."))
@@ -492,7 +492,7 @@ def _timeline(doc):
 
 
 @frappe.whitelist()
-def get_offer(name):
+def get_offer(name: str):
 	doc = _get(name)
 	_require_staff()
 	app = frappe.db.get_value(
@@ -560,7 +560,7 @@ def get_form_options():
 
 
 @frappe.whitelist(methods=["POST"])
-def submit_for_review(name):
+def submit_for_review(name: str):
 	doc = _get(name, "write")
 	if doc.status not in DRAFT_STATUSES:
 		frappe.throw(_("Only a draft can be submitted for review."))
@@ -579,7 +579,7 @@ def submit_for_review(name):
 
 
 @frappe.whitelist(methods=["POST"])
-def approve_offer(name, remarks=None):
+def approve_offer(name: str, remarks: str | None = None):
 	"""Reviewer (Assistant Manager PNC): the draft is ready for signature."""
 	doc = _get(name)
 	if doc.status != "Under Review":
@@ -596,7 +596,7 @@ def approve_offer(name, remarks=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def return_offer(name, remarks):
+def return_offer(name: str, remarks: str):
 	"""Back to Draft for changes, from review (reviewer) or from signing
 	(signatory, or the reviewer taking it back)."""
 	doc = _get(name)
@@ -630,7 +630,7 @@ def _check_signature(signature):
 
 
 @frappe.whitelist(methods=["POST"])
-def sign_offer(name, signature=None, use_saved_signature=0, save_as_default=0, uploaded=0):
+def sign_offer(name: str, signature: str | None = None, use_saved_signature: bool = False, save_as_default: bool = False, uploaded: bool = False):
 	"""Registrar signs (workflow step 27): a drawn or uploaded signature, or
 	the saved signature image from Pathways Settings. The image is embedded in the
 	letter, the signatory and time are stamped and the signed PDF is stored."""
@@ -666,7 +666,7 @@ def sign_offer(name, signature=None, use_saved_signature=0, save_as_default=0, u
 
 
 @frappe.whitelist(methods=["POST"])
-def save_signature(signature):
+def save_signature(signature: str):
 	"""Store a signature image once in Pathways Settings so later orders can
 	be signed with one click. Only signatories may set it."""
 	if not can_sign():
@@ -693,7 +693,7 @@ def save_signature(signature):
 
 
 @frappe.whitelist(methods=["POST"])
-def send_offer(name, acceptance_deadline=None, cc=None, bcc=None):
+def send_offer(name: str, acceptance_deadline: str | None = None, cc: list | str | None = None, bcc: list | str | None = None):
 	"""Send the signed order to the candidate (workflow step 28): the letter
 	is regenerated with today's date and attached to the appointment_order
 	email; the candidate can then respond from the portal. cc / bcc: extra
@@ -740,7 +740,7 @@ def _appointment_email(doc, deadline):
 
 
 @frappe.whitelist()
-def preview_send_email(name, acceptance_deadline=None, cc=None, bcc=None):
+def preview_send_email(name: str, acceptance_deadline: str | None = None, cc: list | str | None = None, bcc: list | str | None = None):
 	"""The appointment_order email exactly as Send to Candidate would send
 	it (recipient, CC, BCC, subject, full body, attachments), without sending."""
 	from pathways.utils.communication import preview_event
@@ -760,7 +760,7 @@ def preview_send_email(name, acceptance_deadline=None, cc=None, bcc=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def upload_registrar_scan(name, file_url):
+def upload_registrar_scan(name: str, file_url: str):
 	"""Workflow step 29: the scanned copy of the Registrar-signed order."""
 	doc = _get(name, "write")
 	if doc.status not in CANDIDATE_VISIBLE_STATUSES:
@@ -771,7 +771,7 @@ def upload_registrar_scan(name, file_url):
 
 
 @frappe.whitelist(methods=["POST"])
-def delete_offer(name):
+def delete_offer(name: str):
 	doc = _get(name, "delete")
 	if doc.status not in DRAFT_STATUSES:
 		frappe.throw(_("Only a draft offer can be deleted."))
@@ -788,14 +788,14 @@ def _check_letter_access(doc):
 
 
 @frappe.whitelist()
-def preview_letter(name):
+def preview_letter(name: str):
 	doc = _get(name)
 	_check_letter_access(doc)
 	return render_letter(doc)
 
 
 @frappe.whitelist()
-def download_letter(name):
+def download_letter(name: str):
 	"""The PDF: the stored copy once signed (exactly what was signed and
 	sent), otherwise generated on the fly as a marked draft."""
 	doc = _get(name)
@@ -816,7 +816,7 @@ def download_letter(name):
 
 
 @frappe.whitelist()
-def get_my_offer(application_name):
+def get_my_offer(application_name: str):
 	app = frappe.get_doc("Application", application_name)
 	app.check_permission("read")
 	candidate_email = frappe.db.get_value("Candidate", app.candidate, "email")
@@ -852,13 +852,13 @@ def get_my_offer(application_name):
 
 
 @frappe.whitelist(methods=["POST"])
-def respond_to_offer(offer_name, response, confirmed_doj=None, signed_copy_attachment=None, decline_reason=None):
+def respond_to_offer(offer_name: str, response: str, confirmed_doj: str | None = None, signed_copy_attachment: str | None = None, decline_reason: str | None = None):
 	_get(offer_name)
 	return _respond_to_offer(offer_name, response, confirmed_doj, signed_copy_attachment, decline_reason)
 
 
 @frappe.whitelist(methods=["POST"])
-def record_candidate_response(name, response, confirmed_doj=None, signed_copy_attachment=None, decline_reason=None):
+def record_candidate_response(name: str, response: str, confirmed_doj: str | None = None, signed_copy_attachment: str | None = None, decline_reason: str | None = None):
 	"""Staff record a reply the candidate sent by email or gave by phone,
 	exactly as if they had answered on the portal (onboarding starts on
 	acceptance). Logged as recorded on the candidate's behalf."""
@@ -872,7 +872,7 @@ def record_candidate_response(name, response, confirmed_doj=None, signed_copy_at
 
 
 @frappe.whitelist(methods=["POST"])
-def upload_signed_copy(name, file_url):
+def upload_signed_copy(name: str, file_url: str):
 	"""The candidate's signed acceptance copy (or staff filing it for them)."""
 	doc = _get(name)
 	candidate = frappe.db.get_value("Application", doc.application, "candidate")

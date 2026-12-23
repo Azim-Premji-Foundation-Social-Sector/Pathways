@@ -63,7 +63,7 @@ def get_settings():
 
 
 @frappe.whitelist(methods=["POST"])
-def update_settings(data):
+def update_settings(data: dict | str):
 	"""Updates Pathways Settings. save() enforces write permission."""
 	if isinstance(data, str):
 		data = frappe.parse_json(data)
@@ -77,7 +77,9 @@ def update_settings(data):
 	return get_settings()
 
 
-@frappe.whitelist(allow_guest=True)
+# Branding for the login page and candidate portal, shown before sign-in.
+# Read-only and served from cache, so it is not rate-limited.
+@frappe.whitelist(allow_guest=True, methods=["GET", "POST"])  # nosemgrep: guest-whitelisted-method
 def get_appearance():
 	"""Branding only (name, logo, colour, fonts) — public, so the candidate
 	portal and login page are themed too. Nothing sensitive is returned."""

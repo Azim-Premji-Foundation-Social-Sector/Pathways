@@ -51,9 +51,11 @@ def get_my_profile():
 	}
 
 
-@frappe.whitelist(allow_guest=True, methods=["POST"])
+# Public sign-up for the careers portal; rate-limited, and the emailed
+# set-password link proves the address (see the docstring).
+@frappe.whitelist(allow_guest=True, methods=["POST"])  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=5, seconds=60 * 60)
-def register_candidate(email, full_name, redirect_to=None):
+def register_candidate(email: str, full_name: str, redirect_to: str | None = None):
 	"""Candidate self-registration for the careers portal, independent of
 	the site-wide "Disable Signup" switch (which stays on for Desk).
 
@@ -74,6 +76,8 @@ def register_candidate(email, full_name, redirect_to=None):
 		frappe.throw(frappe._("Enter a valid email address."))
 	if not full_name:
 		frappe.throw(frappe._("Enter your full name."))
+	if len(email) > 140 or len(full_name) > 140 or len(redirect_to or "") > 500:
+		frappe.throw(frappe._("The details entered are too long."))
 
 	message = frappe._(
 		"Check your inbox at {0} for a link to set your password, then log in to apply."

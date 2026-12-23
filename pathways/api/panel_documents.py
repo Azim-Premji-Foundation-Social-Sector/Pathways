@@ -84,7 +84,7 @@ def _shared_labels(application_names, panelists=None):
 
 
 @frappe.whitelist()
-def get_share_options(applications):
+def get_share_options(applications: list | str):
 	"""What the Share with panel dialog needs: the job's panel, every
 	document type the chosen candidates uploaded (with how many have it),
 	and what each panellist already has."""
@@ -116,7 +116,7 @@ def get_share_options(applications):
 
 
 @frappe.whitelist(methods=["POST"])
-def share_with_panel(applications, changes, note=None, notify=1):
+def share_with_panel(applications: list | str, changes: dict | str, note: str | None = None, notify: bool = True):
 	"""Apply the dialog's changes, {panelist: {label: true | false}}: true
 	shares that document of every chosen candidate who has it, false stops
 	sharing it. Labels left out stay as they are. Emails each panellist who
@@ -207,7 +207,7 @@ def share_with_panel(applications, changes, note=None, notify=1):
 
 
 @frappe.whitelist()
-def get_shared_documents(job_opening=None):
+def get_shared_documents(job_opening: str | None = None):
 	"""Interview Panel > Shared documents: what was shared with this
 	panellist (for jobs whose panel they are still on). The recruitment team
 	sees every share, with whom it went to."""
@@ -426,7 +426,7 @@ def _job_shared(job_opening, panelists=None):
 
 
 @frappe.whitelist()
-def get_job_share_options(job_opening):
+def get_job_share_options(job_opening: str):
 	"""Share with panel > Job files: the job's files, its panel and what each
 	panellist has already."""
 	_require_manage()
@@ -441,7 +441,7 @@ def get_job_share_options(job_opening):
 
 
 @frappe.whitelist(methods=["POST"])
-def share_job_files(job_opening, changes, note=None, notify=1):
+def share_job_files(job_opening: str, changes: dict | str, note: str | None = None, notify: bool = True):
 	"""Apply {panelist: {label: true | false}} for the job's files and email
 	each panellist who got something new."""
 	_require_manage()
@@ -510,7 +510,7 @@ def share_job_files(job_opening, changes, note=None, notify=1):
 
 
 @frappe.whitelist()
-def download_job_file(job_opening, label):
+def download_job_file(job_opening: str, label: str):
 	"""Open one job-level file: the recruitment team any of them, a
 	panellist only what was shared with them while they are on the panel."""
 	user = frappe.session.user

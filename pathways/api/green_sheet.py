@@ -40,7 +40,7 @@ def _find_open_sheet(job_opening):
 
 
 @frappe.whitelist()
-def get_job_green_sheets(job_opening):
+def get_job_green_sheets(job_opening: str):
 	"""All Green Sheets raised for a job (newest first), the approval chain
 	of the current one, and what the session user may do with them.
 	"""
@@ -99,7 +99,7 @@ def get_job_green_sheets(job_opening):
 
 @frappe.whitelist()
 def save_green_sheet(
-	job_opening, justification_note, duration_of_ad_days=None, name=None, submit=0, jd_attachment=None, supporting_attachment=None
+	job_opening: str, justification_note: str, duration_of_ad_days: int | None = None, name: str | None = None, submit: bool = False, jd_attachment: str | None = None, supporting_attachment: str | None = None
 ):
 	"""Create the job's Green Sheet, or update its draft, and optionally
 	submit it for approval in the same call.
@@ -135,7 +135,7 @@ def save_green_sheet(
 
 
 @frappe.whitelist()
-def submit_green_sheet(name):
+def submit_green_sheet(name: str):
 	doc = _get_sheet(name)
 	if doc.docstatus != 0:
 		frappe.throw("This Green Sheet has already been submitted.")
@@ -144,7 +144,7 @@ def submit_green_sheet(name):
 
 
 @frappe.whitelist()
-def withdraw_green_sheet(name):
+def withdraw_green_sheet(name: str):
 	"""Cancel a sheet that is still Under Approval (or was returned), which
 	moves its job back to Draft.
 	"""
@@ -156,7 +156,7 @@ def withdraw_green_sheet(name):
 
 
 @frappe.whitelist()
-def revise_green_sheet(name):
+def revise_green_sheet(name: str):
 	"""Cancel a sheet that was Returned for Revision and open an amended
 	draft carrying the same content, ready to be edited and resubmitted.
 	"""
@@ -173,7 +173,7 @@ def revise_green_sheet(name):
 
 
 @frappe.whitelist()
-def delete_green_sheet_draft(name):
+def delete_green_sheet_draft(name: str):
 	doc = _get_sheet(name)
 	if doc.docstatus != 0:
 		frappe.throw("Only a draft Green Sheet can be deleted.")
@@ -186,7 +186,7 @@ def delete_green_sheet_draft(name):
 
 
 @frappe.whitelist(methods=["POST"])
-def attach_signed_green_sheet(name, file_url=None):
+def attach_signed_green_sheet(name: str, file_url: str | None = None):
 	"""Workflow step 25: keep the physically signed copy with the approved
 	sheet (allowed after submission; empty file_url removes it)."""
 	doc = _get_sheet(name)

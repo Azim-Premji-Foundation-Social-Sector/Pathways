@@ -140,7 +140,7 @@ def get_my_panel():
 
 
 @frappe.whitelist()
-def get_assessment_form(interview, panelist=None):
+def get_assessment_form(interview: str, panelist: str | None = None):
 	"""The Interview Assessment Form for one candidate: the rubric with its
 	questions and the panellist's scores so far. A panellist fills their own
 	form; the recruitment team can type in any panellist's (signed paper)
@@ -249,8 +249,8 @@ def _panel_status(interview, members):
 
 @frappe.whitelist(methods=["POST"])
 def submit_assessment(
-	interview, scores, verdict=None, additional_comments=None, area_of_specialization=None, panelist=None,
-	hr_outcome=None, expected_salary=None, notice_period=None, signature=None,
+	interview: str, scores: dict | str, verdict: str | None = None, additional_comments: str | None = None, area_of_specialization: str | None = None, panelist: str | None = None,
+	hr_outcome: str | None = None, expected_salary: str | None = None, notice_period: str | None = None, signature: str | None = None,
 ):
 	"""Save an Interview Assessment Form for one candidate: the signed-in
 	panellist's own, or (recruitment team) a panellist's paper form typed
@@ -363,7 +363,7 @@ def _sheet_jobs():
 
 
 @frappe.whitelist()
-def get_consolidated(job_opening, interview_date=None):
+def get_consolidated(job_opening: str, interview_date: str | None = None):
 	"""Workflow folder "6. Final Interview / Consolidated score sheet": per
 	candidate, every panellist's scores, the total of all and the average,
 	against the 50% bar; with each panellist's recommendation."""
@@ -479,7 +479,7 @@ def get_consolidated(job_opening, interview_date=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def set_selection_outcome(applications, outcome):
+def set_selection_outcome(applications: list | str, outcome: str):
 	"""Record the committee's decision for one or more candidates from the
 	consolidated sheet: Selected / Waitlisted / Not Selected, or "" to clear
 	it. Selected and Not Selected set the application status; a waitlisted
@@ -513,7 +513,7 @@ def set_selection_outcome(applications, outcome):
 
 
 @frappe.whitelist()
-def export_consolidated(job_opening, interview_date=None):
+def export_consolidated(job_opening: str, interview_date: str | None = None):
 	"""The consolidated score sheet as Excel, laid out like the workflow
 	folder's sheet: a block of criteria + total per panellist, then the
 	total of all and the average; a second sheet with every comment."""
@@ -870,7 +870,7 @@ FORM_HTML = """
 
 
 @frappe.whitelist()
-def download_assessment_forms(job_opening, panelist=None, interview_date=None, blank=0):
+def download_assessment_forms(job_opening: str, panelist: str | None = None, interview_date: str | None = None, blank: bool = False):
 	"""The Interview Assessment Form as a PDF, one page per panellist with
 	every candidate of the job, filled with the scores given so far (blank
 	where not scored, for use on paper). Panellists get their own form; the

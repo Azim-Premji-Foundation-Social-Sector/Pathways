@@ -32,7 +32,7 @@ def get_google_settings():
 
 
 @frappe.whitelist(methods=["POST"])
-def save_google_settings(data):
+def save_google_settings(data: dict | str):
 	data = frappe.parse_json(data) or {}
 	doc = _doc()
 

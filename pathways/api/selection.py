@@ -75,7 +75,7 @@ def _candidates(job_opening):
 
 
 @frappe.whitelist()
-def post_interview_regret_pending(job_opening):
+def post_interview_regret_pending(job_opening: str):
 	"""Counts for the "Send regrets" button on the consolidated score sheet."""
 	_require_manage()
 	rows = _candidates(job_opening)
@@ -89,7 +89,7 @@ def post_interview_regret_pending(job_opening):
 
 
 @frappe.whitelist(methods=["POST"])
-def send_post_interview_regrets(job_opening, include_waitlisted=0):
+def send_post_interview_regrets(job_opening: str, include_waitlisted: bool = False):
 	"""Send the post-interview regret to every interviewed candidate marked
 	Not selected who has not had one. Waitlisted candidates are included
 	only when the waitlist is released (job Filled or Cancelled) or
@@ -126,7 +126,7 @@ def send_post_interview_regrets(job_opening, include_waitlisted=0):
 
 
 @frappe.whitelist()
-def get_post_interview_summary(job_opening):
+def get_post_interview_summary(job_opening: str):
 	"""Both post-interview actions of the consolidated score sheet at once:
 	regrets to send and panellists to thank."""
 	from pathways.api.honorarium import panel_thanks_pending
@@ -252,7 +252,7 @@ def list_selection_jobs():
 
 
 @frappe.whitelist()
-def get_selection_job(job_opening):
+def get_selection_job(job_opening: str):
 	"""Selection module job page: the summary, plus the selected and
 	waitlisted candidates with their offers (the Offers step)."""
 	_require_manage()

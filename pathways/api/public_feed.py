@@ -19,6 +19,7 @@ import xml.etree.ElementTree as ET
 from email.utils import format_datetime as rfc2822
 
 import frappe
+from frappe.rate_limiter import rate_limit
 from frappe.utils import get_datetime, get_url, now_datetime
 from frappe.website.page_renderers.base_renderer import BaseRenderer
 
@@ -143,13 +144,17 @@ def build_json_feed(jobs=None):
 	return {"organisation": _feed_setting("company"), "generated_on": str(now_datetime()), "jobs": out}
 
 
-@frappe.whitelist(allow_guest=True, methods=["GET"])
+# Public job feed read by the website and job boards (module docstring).
+@frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
+@rate_limit(limit=120, seconds=10 * 60)
 def get_jobs_feed():
 	"""JSON feed for the NLSIU website."""
 	return build_json_feed()
 
 
-@frappe.whitelist(allow_guest=True, methods=["GET"])
+# Public job feed read by Indeed (module docstring).
+@frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
+@rate_limit(limit=120, seconds=10 * 60)
 def indeed_feed():
 	"""Indeed XML feed as an API method (the same as /jobs-feed.xml)."""
 	from werkzeug.wrappers import Response

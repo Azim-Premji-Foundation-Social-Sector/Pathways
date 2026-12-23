@@ -179,35 +179,43 @@ def create():
 	if frappe.db.exists("User", _staff_email("kavya")):
 		frappe.throw("Pathways demo data already exists. Run pathways.demo_data.delete first.")
 	demo = Demo()
-	with _quiet_mail():
-		demo.setup_people()
-		demo.build_timeline()
-		demo.run()
-	frappe.db.commit()
-	frappe.set_user("Administrator")
+	caller = frappe.session.user
+	try:
+		with _quiet_mail():
+			demo.setup_people()
+			demo.build_timeline()
+			demo.run()
+		frappe.db.commit()
+	finally:
+		# The demo acts as many users; hand the caller's session back even on error.
+		frappe.set_user(caller)
 	return demo.summary()
 
 
 def delete():
 	"""Remove every demo record (and nothing else)."""
 	_guard()
+	caller = frappe.session.user
 	frappe.set_user("Administrator")
-	started = frappe.utils.now_datetime()
-	with _inline_jobs(("frappe.model.delete_doc.delete_dynamic_links",)):
-		counts = _delete()
-	# The empty "Deleted" trail comments this run left on the users, their
-	# contacts and settings, and the committee calendar events.
-	frappe.db.delete(
-		"Comment",
-		{
-			"comment_type": "Deleted",
-			"reference_doctype": ["in", ["User", "Contact", "Notification Settings", "Event", "File"]],
-			"reference_name": ["is", "not set"],
-			"content": ["is", "not set"],
-			"creation": [">=", started],
-		},
-	)
-	frappe.db.commit()
+	try:
+		started = frappe.utils.now_datetime()
+		with _inline_jobs(("frappe.model.delete_doc.delete_dynamic_links",)):
+			counts = _delete()
+		# The empty "Deleted" trail comments this run left on the users, their
+		# contacts and settings, and the committee calendar events.
+		frappe.db.delete(
+			"Comment",
+			{
+				"comment_type": "Deleted",
+				"reference_doctype": ["in", ["User", "Contact", "Notification Settings", "Event", "File"]],
+				"reference_name": ["is", "not set"],
+				"content": ["is", "not set"],
+				"creation": [">=", started],
+			},
+		)
+		frappe.db.commit()
+	finally:
+		frappe.set_user(caller)
 	return counts
 
 

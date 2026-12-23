@@ -724,7 +724,7 @@ def _options():
 
 
 @frappe.whitelist()
-def get_report_charts(filters=None, track=None, job_opening=None, from_date=None, to_date=None):
+def get_report_charts(filters: dict | str | None = None, track: str | None = None, job_opening: str | None = None, from_date: str | None = None, to_date: str | None = None):
 	"""Every Reports page chart for the filters, plus the filter options."""
 	require_pipeline_access()
 	app_filters, job_filters, start, end, _rows = _resolve(filters, track, job_opening, from_date, to_date)
@@ -736,7 +736,7 @@ def get_report_charts(filters=None, track=None, job_opening=None, from_date=None
 
 
 @frappe.whitelist()
-def export_report(filters=None, scope="all", positions=None, layout="single", include_charts=1, track=None, job_opening=None, from_date=None, to_date=None):
+def export_report(filters: dict | str | None = None, scope: str = "all", positions: list | str | None = None, layout: str = "single", include_charts: bool = True, track: str | None = None, job_opening: str | None = None, from_date: str | None = None, to_date: str | None = None):
 	"""Excel export from the Reports page.
 
 	scope: "all" (everything the filters match) or "positions" (only the

@@ -21,7 +21,7 @@ def _key(list_key):
 
 
 @frappe.whitelist()
-def get_list_columns(list_key):
+def get_list_columns(list_key: str):
 	value = frappe.defaults.get_user_default(_key(list_key))
 	try:
 		return json.loads(value) if value else None
@@ -30,7 +30,7 @@ def get_list_columns(list_key):
 
 
 @frappe.whitelist(methods=["POST"])
-def save_list_columns(list_key, settings=None):
+def save_list_columns(list_key: str, settings: dict | str | None = None):
 	"""settings: {"order": [column keys], "hidden": [column keys]}; empty
 	resets the list to its default columns."""
 	key = _key(list_key)

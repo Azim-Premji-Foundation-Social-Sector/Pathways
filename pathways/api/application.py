@@ -42,9 +42,13 @@ PUBLIC_JOB_FIELDS = (
 )
 
 
-@frappe.whitelist(allow_guest=True)
-def get_open_job_openings(track=None, department=None, search=None):
+# Public job board: guests browse open jobs. Read-only, public fields only.
+@frappe.whitelist(allow_guest=True, methods=["GET", "POST"])  # nosemgrep: guest-whitelisted-method
+@rate_limit(limit=300, seconds=10 * 60)
+def get_open_job_openings(track: str | None = None, department: str | None = None, search: str | None = None):
 	"""Public job board: Advertised jobs whose deadline has not passed."""
+	if any(len(value or "") > 140 for value in (track, department, search)):
+		frappe.throw(_("Search text is too long."))
 	filters = [["status", "=", "Advertised"]]
 	if track:
 		filters.append(["track", "=", track])
@@ -91,7 +95,9 @@ def _current_candidate():
 	)
 
 
-@frappe.whitelist(allow_guest=True)
+# Public job posting page: guests see an Advertised job and its form.
+@frappe.whitelist(allow_guest=True, methods=["GET", "POST"])  # nosemgrep: guest-whitelisted-method
+@rate_limit(limit=300, seconds=10 * 60)
 def get_job_opening_detail(job_opening: str):
 	"""Public job detail plus the application form this job asks for.
 
@@ -135,11 +141,12 @@ def get_job_opening_detail(job_opening: str):
 	return detail
 
 
-@frappe.whitelist(allow_guest=True, methods=["POST"])
+# Guests may apply without an account; the upload token ties the file to them.
+@frappe.whitelist(allow_guest=True, methods=["POST"])  # nosemgrep: guest-whitelisted-method
 # A full application is ~15 uploads plus replacements, and applicants on a
 # campus network may share one IP.
 @rate_limit(limit=120, seconds=10 * 60)
-def upload_application_file(job_opening):
+def upload_application_file(job_opening: str):
 	"""Upload one file for an application — the apply form's uploader, so
 	guests can apply without an account (Frappe's upload_file refuses
 	guests site-wide). Saved private and unattached; the returned token is
@@ -169,11 +176,12 @@ def upload_application_file(job_opening):
 	return {"file_url": file.file_url, "file_name": file.file_name, "upload_token": sign_upload(file.name)}
 
 
-@frappe.whitelist(allow_guest=True, methods=["POST"])
+# Guests may apply without an account (see the docstring for the checks).
+@frappe.whitelist(allow_guest=True, methods=["POST"])  # nosemgrep: guest-whitelisted-method
 # Every attempt counts, including ones rejected by validation, and the apply
 # page validates before sending; a campus network may share one IP.
 @rate_limit(limit=30, seconds=10 * 60)
-def submit_application(job_opening, data):
+def submit_application(job_opening: str, data: dict | str):
 	"""Submit an application, as a guest or a logged-in candidate.
 
 	Logged in: the candidate is the session user, never an email typed into
@@ -326,7 +334,7 @@ def _already_applied(user, job_opening):
 
 
 @frappe.whitelist()
-def get_application_draft(job_opening):
+def get_application_draft(job_opening: str):
 	"""The candidate's saved draft for this job, or None."""
 	user = _draft_user()
 	row = frappe.db.get_value(
@@ -344,7 +352,7 @@ def get_application_draft(job_opening):
 @frappe.whitelist(methods=["POST"])
 # The form autosaves a few seconds after typing stops.
 @rate_limit(limit=600, seconds=60 * 60)
-def save_application_draft(job_opening, data):
+def save_application_draft(job_opening: str, data: dict | str):
 	"""Save (replace) the candidate's draft for this job. Stored as-is and
 	never trusted: submit_application validates everything again."""
 	user = _draft_user()
@@ -376,7 +384,7 @@ def save_application_draft(job_opening, data):
 
 
 @frappe.whitelist(methods=["POST"])
-def discard_application_draft(job_opening):
+def discard_application_draft(job_opening: str):
 	user = _draft_user()
 	frappe.db.delete("Application Draft", {"user": user, "job_opening": job_opening})
 
@@ -444,7 +452,7 @@ def get_my_applications():
 
 
 @frappe.whitelist()
-def get_application_status(application_name):
+def get_application_status(application_name: str):
 	"""Candidate-facing status view — deliberately excludes internal
 	notes, interviewer feedback, compensation and other confidential
 	data per brief §25/§42.
@@ -515,7 +523,7 @@ CANDIDATE_HIDDEN = {
 
 
 @frappe.whitelist()
-def get_my_application_detail(application_name):
+def get_my_application_detail(application_name: str):
 	"""The candidate's own submitted application, read-only, in the same
 	tabbed layout staff see, without internal fields."""
 	app = frappe.get_doc("Application", application_name)
@@ -577,7 +585,7 @@ def _fields_not_asked(job, app):
 
 
 @frappe.whitelist()
-def delete_application(application):
+def delete_application(application: str):
 	"""Deletes an Application. delete_doc enforces delete permission on
 	its own — only Pathways Admin/System Manager hold delete on this
 	doctype (see application.json); Recruiter naturally gets a
@@ -591,7 +599,7 @@ FINAL_STATUSES = ("Withdrawn", "Not Selected", "Joined", "Offer Accepted")
 
 
 @frappe.whitelist(methods=["POST"])
-def withdraw_application(application_name):
+def withdraw_application(application_name: str):
 	"""The candidate, or staff who may edit every Application, can withdraw."""
 	app = frappe.get_doc("Application", application_name)
 	app.check_permission("read")
@@ -693,7 +701,7 @@ def _get_staff_application(application_name, ptype):
 
 
 @frappe.whitelist()
-def get_application_status_options(application_name):
+def get_application_status_options(application_name: str):
 	"""What the Change Status dialog may offer this user."""
 	app = _get_staff_application(application_name, "read")
 	if not frappe.has_permission("Application", "write", doc=app):
@@ -708,7 +716,7 @@ def get_application_status_options(application_name):
 
 
 @frappe.whitelist(methods=["POST"])
-def set_application_status(application_name, status, remarks=None):
+def set_application_status(application_name: str, status: str, remarks: str | None = None):
 	"""Change an application's status by hand. The change and any remarks
 	are recorded in the application's timeline."""
 	app = _get_staff_application(application_name, "write")
@@ -910,14 +918,14 @@ def list_application_documents():
 
 
 @frappe.whitelist()
-def get_application_documents(application_name):
+def get_application_documents(application_name: str):
 	"""Documents for the staff document viewer."""
 	app = _get_staff_application(application_name, "read")
 	return {"application_id": app.application_id, "documents": _application_documents(app)}
 
 
 @frappe.whitelist()
-def download_application_documents(application_name):
+def download_application_documents(application_name: str):
 	"""All of the application's documents as one PDF, a bookmark per
 	document. Images become pages; a file that cannot be merged (e.g. a
 	Word document) gets a page saying to download it separately."""
@@ -970,7 +978,7 @@ def download_application_documents(application_name):
 
 
 @frappe.whitelist()
-def get_application_detail(application_name):
+def get_application_detail(application_name: str):
 	"""Full submitted application for staff (and assigned committee members)."""
 	app = frappe.get_doc("Application", application_name)
 	app.check_permission("read")
@@ -1134,7 +1142,7 @@ def form_layout(doctype, visible=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def bulk_set_application_status(names, status, remarks=None):
+def bulk_set_application_status(names: list | str, status: str, remarks: str | None = None):
 	"""Change Status for several applications (list page bulk action)."""
 	from pathways.utils.bulk import run_bulk
 
@@ -1142,7 +1150,7 @@ def bulk_set_application_status(names, status, remarks=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def bulk_delete_applications(names):
+def bulk_delete_applications(names: list | str):
 	from pathways.utils.bulk import run_bulk
 
 	return run_bulk(names, lambda name: frappe.delete_doc("Application", name))
@@ -1175,7 +1183,7 @@ def _zip_folder(label):
 
 
 @frappe.whitelist()
-def download_documents_zip(job_opening=None, applications=None, scope="all"):
+def download_documents_zip(job_opening: str | None = None, applications: list | str | None = None, scope: str = "all"):
 	"""ZIP of applicants' documents, one folder per document type. Either a
 	job (scope: all / eligible / shortlisted) or a list of applications."""
 	import io
@@ -1231,7 +1239,7 @@ def download_documents_zip(job_opening=None, applications=None, scope="all"):
 
 
 @frappe.whitelist(methods=["POST"])
-def export_applications(names, mode="single"):
+def export_applications(names: list | str, mode: str = "single"):
 	"""Applications list > Export: the full applications as an Excel
 	workbook, one sheet for all (mode=single) or a sheet per job opening
 	(mode=job_wise)."""

@@ -135,8 +135,8 @@ def _check_upload(file_url, document_type):
 	return file
 
 
-@frappe.whitelist()
-def upload_document(document_collection_name, document_type, attachment):
+@frappe.whitelist(methods=["POST"])
+def upload_document(document_collection_name: str, document_type: str, attachment: str):
 	"""Candidate-facing document upload (portal: Joining documents).
 
 	check_permission restricts this to the owning candidate or privileged
@@ -167,8 +167,8 @@ def upload_document(document_collection_name, document_type, attachment):
 	return doc.overall_status
 
 
-@frappe.whitelist()
-def verify_document(document_collection_name, document_type, verified=True, rejection_reason=None):
+@frappe.whitelist(methods=["POST"])
+def verify_document(document_collection_name: str, document_type: str, verified: bool = True, rejection_reason: str | None = None):
 	"""Staff-facing verification action.
 
 	This function carries its own @frappe.whitelist(), so it's reachable

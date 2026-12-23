@@ -28,7 +28,7 @@ def list_requests():
 
 
 @frappe.whitelist()
-def save_request(name, values, complete=False):
+def save_request(name: str, values: dict | str, complete: bool = False):
 	doc = frappe.get_doc("IT Facilities Provisioning Request", name)
 	doc.check_permission("write")
 	if doc.status == "Completed":

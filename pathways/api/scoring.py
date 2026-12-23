@@ -7,7 +7,7 @@ from pathways.utils.db import commit
 
 
 @frappe.whitelist()
-def get_application_for_review(application):
+def get_application_for_review(application: str):
 	"""Full application detail for a shortlisting/selection committee
 	member — candidate profile, CV/SOP, qualifications, and any score
 	already submitted. Deliberately separate from
@@ -136,7 +136,7 @@ def _member_scoring(app, committee):
 
 
 @frappe.whitelist()
-def get_rubric_for_job_opening(job_opening, stage):
+def get_rubric_for_job_opening(job_opening: str, stage: str):
 	"""The rubric this job is scored on at the stage: see pathways.utils.rubric."""
 	from pathways.utils.rubric import get_rubric
 
@@ -181,7 +181,7 @@ def _scoring_context(application, shortlisting_committee=None):
 
 
 @frappe.whitelist()
-def submit_shortlisting_score(application, shortlisting_committee, is_shortlisted, remarks, criteria=None):
+def submit_shortlisting_score(application: str, shortlisting_committee: str, is_shortlisted: bool, remarks: str, criteria: list | str | None = None):
 	"""The panel's decision (Shortlisted yes/no + remarks), recorded by any
 	committee member. Scores sent along are saved as the caller's own member
 	score; the decision then carries the average of all members' scores."""
@@ -337,7 +337,7 @@ def _member_rows(members, previous=None):
 
 @frappe.whitelist(methods=["POST"])
 def create_shortlisting_committee(
-	job_opening, members, office_order_reference=None, shortlisting_deadline=None, office_order_attachment=None
+	job_opening: str, members: list | str, office_order_reference: str | None = None, shortlisting_deadline: str | None = None, office_order_attachment: str | None = None
 ):
 	"""Create the job's Shortlisting Committee (workflow step 8: office order
 	and deadline). insert() enforces create permission and the committee-size
@@ -359,7 +359,7 @@ def create_shortlisting_committee(
 
 
 @frappe.whitelist()
-def get_shortlisting_committee(job_opening):
+def get_shortlisting_committee(job_opening: str):
 	"""The job's committee, for editing it in the committee dialog."""
 	name = frappe.db.get_value("Shortlisting Committee", {"job_opening": job_opening}, "name")
 	if not name:
@@ -382,7 +382,7 @@ def get_shortlisting_committee(job_opening):
 
 @frappe.whitelist(methods=["POST"])
 def update_shortlisting_committee(
-	job_opening, members=None, office_order_reference=None, shortlisting_deadline=None, office_order_attachment=None
+	job_opening: str, members: list | str | None = None, office_order_reference: str | None = None, shortlisting_deadline: str | None = None, office_order_attachment: str | None = None
 ):
 	"""Change the committee's members, office order or deadline. save()
 	enforces write permission and the size rule; only members who were not
@@ -522,7 +522,7 @@ def _status_for(app):
 
 
 @frappe.whitelist(methods=["POST"])
-def bulk_set_eligibility(names, eligible, reason=None):
+def bulk_set_eligibility(names: list | str, eligible: bool, reason: str | None = None):
 	from pathways.utils.bulk import run_bulk
 
 	return run_bulk(names, lambda name: _set_eligibility(name, eligible, reason))
@@ -550,7 +550,7 @@ def regret_pending(job_opening):
 
 
 @frappe.whitelist(methods=["POST"])
-def send_regret_emails(job_opening, groups=None):
+def send_regret_emails(job_opening: str, groups: list | str | None = None):
 	"""Workflow: regrets to everyone screened out of a job, sent together.
 	groups: ["not_eligible", "not_shortlisted"] (both by default). Applications
 	that already had a regret are skipped."""

@@ -118,8 +118,9 @@ class OfferAppointmentOrder(Document):
 			frappe.db.set_value("Application", self.application, "status", new_status)
 
 
-@frappe.whitelist()
-def respond_to_offer(offer_name, response, confirmed_doj=None, signed_copy_attachment=None, decline_reason=None, on_behalf=False):
+# Not whitelisted: on_behalf skips the "own offer" check, so only the
+# permission-checked wrappers in pathways.api.offer may call this.
+def respond_to_offer(offer_name: str, response: str, confirmed_doj: str | None = None, signed_copy_attachment: str | None = None, decline_reason: str | None = None, on_behalf: bool = False):
 	"""Candidate-facing accept/decline action (portal). Validates the
 	candidate is responding to their own Offer and that it's still open.
 

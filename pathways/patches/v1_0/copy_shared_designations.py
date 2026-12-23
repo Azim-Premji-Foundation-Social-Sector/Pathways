@@ -35,7 +35,7 @@ def execute():
 def copy_rows():
 	columns = set(frappe.db.get_table_columns(OLD))
 	linked = linked_designations()
-	rows = frappe.db.sql(f"select * from `tab{OLD}`", as_dict=True)
+	rows = frappe.qb.from_(OLD).select("*").run(as_dict=True)
 
 	for row in rows:
 		if not (row.get("track") or row.name in linked):

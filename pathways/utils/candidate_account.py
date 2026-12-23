@@ -323,7 +323,7 @@ def must_change_password(user=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def change_password(current_password, new_password):
+def change_password(current_password: str, new_password: str):
 	"""Candidate portal: replace the temporary password with their own."""
 	from frappe.utils.password import check_password, update_password
 

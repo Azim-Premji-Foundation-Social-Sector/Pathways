@@ -74,7 +74,7 @@ def _me():
 
 
 @frappe.whitelist()
-def get_my_notifications(limit=20):
+def get_my_notifications(limit: int = 20):
 	"""The bell: newest first, and how many are unread."""
 	user = _me()
 	limit = min(max(cint(limit) or 20, 1), MAX_PAGE)
@@ -95,7 +95,7 @@ def get_my_notifications(limit=20):
 
 
 @frappe.whitelist(methods=["POST"])
-def mark_my_notifications_read(names=None):
+def mark_my_notifications_read(names: list | str | None = None):
 	"""Mark the given notifications (a JSON list), or all of them, as read.
 	Only the candidate's own are touched; others are ignored."""
 	user = _me()

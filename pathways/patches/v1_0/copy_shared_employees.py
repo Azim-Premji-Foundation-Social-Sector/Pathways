@@ -17,6 +17,7 @@ it, so its table is shared).
 """
 
 import frappe
+from frappe.query_builder.functions import IfNull
 
 from pathways.patches.v1_0.rename_department_doctype import other_apps_defining
 from pathways.patches.v1_0.rename_employee_doctype import NEW, OLD
@@ -38,9 +39,8 @@ def copy_rows():
 	if not frappe.db.has_column(OLD, "source_application"):
 		return
 
-	rows = frappe.db.sql(
-		f"select * from `tab{OLD}` where ifnull(source_application, '') != ''", as_dict=True
-	)
+	table = frappe.qb.DocType(OLD)
+	rows = frappe.qb.from_(table).select("*").where(IfNull(table.source_application, "") != "").run(as_dict=True)
 	for row in rows:
 		if frappe.db.exists(NEW, row.name):
 			continue

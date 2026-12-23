@@ -65,7 +65,7 @@ def _describe(master):
 
 
 @frappe.whitelist()
-def get_master_records(doctype, limit=8):
+def get_master_records(doctype: str, limit: int = 8):
 	"""Master Setup detail panel: the latest records of one master."""
 	allowed = {m["doctype"] for category in MASTER_SETUP for m in category["masters"]}
 	if doctype not in allowed or not can_view(doctype):
@@ -156,7 +156,7 @@ def _name_field(meta):
 
 
 @frappe.whitelist()
-def get_master_form(doctype):
+def get_master_form(doctype: str):
 	"""Field layout and permissions for the in-app master form."""
 	_check_view_master(doctype)
 	meta = frappe.get_meta(doctype)
@@ -209,7 +209,7 @@ def _filter_fields(doctype, meta, columns):
 
 
 @frappe.whitelist()
-def get_master_list(doctype, txt="", status="", start=0, page_length=20, field_filters=None):
+def get_master_list(doctype: str, txt: str = "", status: str = "", start: int = 0, page_length: int = 20, field_filters: dict | str | None = None):
 	"""One page of a master's records for the in-app list. field_filters:
 	{fieldname: value} for the dropdown filters; "__blank__" matches empty."""
 	_check_view_master(doctype)
@@ -283,7 +283,7 @@ def get_master_list(doctype, txt="", status="", start=0, page_length=20, field_f
 
 
 @frappe.whitelist()
-def get_master_doc(doctype, name):
+def get_master_doc(doctype: str, name: str):
 	_check_view_master(doctype)
 	doc = frappe.get_doc(doctype, name)
 	doc.check_permission("read")
@@ -303,7 +303,7 @@ def _link_targets():
 
 
 @frappe.whitelist()
-def search_link(doctype, txt="", page_length=20):
+def search_link(doctype: str, txt: str = "", page_length: int = 20):
 	"""Link-field search for the master forms. Only active records are
 	offered, since the inactive-link guard would reject them on save."""
 	if not has_access() or doctype not in _link_targets():
@@ -322,7 +322,7 @@ def search_link(doctype, txt="", page_length=20):
 
 
 @frappe.whitelist(methods=["POST"])
-def save_master(doctype, doc):
+def save_master(doctype: str, doc: dict | str):
 	"""Insert or update one master record. An update carries the `modified`
 	it was loaded with, so a save over someone else's newer change fails
 	with Frappe's usual "Document has been modified" error."""
@@ -362,6 +362,6 @@ def save_master(doctype, doc):
 
 
 @frappe.whitelist(methods=["POST"])
-def delete_master(doctype, name):
+def delete_master(doctype: str, name: str):
 	_check_master(doctype)
 	frappe.delete_doc(doctype, name)

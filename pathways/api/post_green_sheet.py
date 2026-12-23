@@ -310,7 +310,7 @@ def _permissions(sheet=None):
 
 
 @frappe.whitelist()
-def get_job_selection(job_opening):
+def get_job_selection(job_opening: str):
 	"""The job page's Selection card: the outcomes recorded so far, every
 	Selection Green Sheet raised for the job (newest first) and what the
 	session user may do."""
@@ -346,7 +346,7 @@ def get_job_selection(job_opening):
 
 
 @frappe.whitelist()
-def get_sheet(name):
+def get_sheet(name: str):
 	"""Everything the detail page needs: the sheet, its job, the candidates
 	who can be recommended, the annexures and the approval chain."""
 	doc = _get_sheet(name)
@@ -391,7 +391,7 @@ def get_sheet(name):
 
 
 @frappe.whitelist(methods=["POST"])
-def create_from_outcomes(job_opening):
+def create_from_outcomes(job_opening: str):
 	"""Raise the job's Selection Green Sheet as a draft, pre-filled from the
 	committee's outcomes (or return the draft/in-flight one that exists)."""
 	job = _get_job(job_opening)
@@ -412,7 +412,7 @@ def create_from_outcomes(job_opening):
 
 
 @frappe.whitelist(methods=["POST"])
-def refresh_from_outcomes(name):
+def refresh_from_outcomes(name: str):
 	"""Re-draft a draft from the job's current outcomes (overwrites the
 	recommendation, the process fields, the note and the fee rows)."""
 	doc = _get_sheet(name)
@@ -432,7 +432,7 @@ def refresh_from_outcomes(name):
 
 
 @frappe.whitelist(methods=["POST"])
-def save_sheet(name, data, submit=0):
+def save_sheet(name: str, data: dict | str, submit: bool = False):
 	"""Update a draft from the detail page and optionally submit it."""
 	doc = _get_sheet(name)
 	if doc.docstatus != 0:
@@ -453,7 +453,7 @@ def save_sheet(name, data, submit=0):
 
 
 @frappe.whitelist(methods=["POST"])
-def submit_sheet(name):
+def submit_sheet(name: str):
 	doc = _get_sheet(name)
 	if doc.docstatus != 0:
 		frappe.throw(_("This Selection Green Sheet has already been submitted."))
@@ -462,7 +462,7 @@ def submit_sheet(name):
 
 
 @frappe.whitelist(methods=["POST"])
-def withdraw_sheet(name):
+def withdraw_sheet(name: str):
 	doc = _get_sheet(name)
 	if doc.docstatus != 1 or doc.status not in OPEN_STATUSES:
 		frappe.throw(_("Only a Selection Green Sheet that is under approval or returned can be withdrawn."))
@@ -471,7 +471,7 @@ def withdraw_sheet(name):
 
 
 @frappe.whitelist(methods=["POST"])
-def revise_sheet(name):
+def revise_sheet(name: str):
 	"""Cancel a sheet Returned for Revision and open an amended draft with
 	the same content, to be edited and resubmitted."""
 	doc = _get_sheet(name)
@@ -489,7 +489,7 @@ def revise_sheet(name):
 
 
 @frappe.whitelist(methods=["POST"])
-def delete_draft(name):
+def delete_draft(name: str):
 	doc = _get_sheet(name)
 	if doc.docstatus != 0:
 		frappe.throw(_("Only a draft Selection Green Sheet can be deleted."))
@@ -502,7 +502,7 @@ def delete_draft(name):
 
 
 @frappe.whitelist(methods=["POST"])
-def attach_signed_copy(name, file_url=None):
+def attach_signed_copy(name: str, file_url: str | None = None):
 	"""Workflow step 25: keep the physically signed copy with the sheet
 	(allowed after submission; an empty file_url removes it)."""
 	doc = _get_sheet(name)

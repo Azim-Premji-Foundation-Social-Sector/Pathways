@@ -23,7 +23,7 @@ def get_my_pending_approvals():
 
 
 @frappe.whitelist()
-def record_approval_action(doctype, docname, action, remarks=None, channel="Digital"):
+def record_approval_action(doctype: str, docname: str, action: str, remarks: str | None = None, channel: str = "Digital"):
 	return _record_approval_action(doctype, docname, action, remarks, channel)
 
 
@@ -37,7 +37,7 @@ def update_approval_steps(doctype: str, docname: str):
 
 
 @frappe.whitelist()
-def get_approval_chain_status(doctype, docname):
+def get_approval_chain_status(doctype: str, docname: str):
 	if doctype not in APPROVABLE_DOCTYPES:
 		frappe.throw(_("{0} is not an approvable document type.").format(doctype))
 
@@ -54,7 +54,7 @@ _JOB_SUMMARY = ("job_title", "position", "department", "designation", "employmen
 
 
 @frappe.whitelist()
-def get_approval_document(doctype, docname):
+def get_approval_document(doctype: str, docname: str):
 	"""Everything an approver needs to decide, for the My Approvals review
 	dialog: the job, the document's own fields and files, and the chain."""
 	if doctype not in APPROVABLE_DOCTYPES:

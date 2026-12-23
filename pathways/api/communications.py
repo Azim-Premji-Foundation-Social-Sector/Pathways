@@ -177,21 +177,23 @@ def _enrich(rows):
 
 
 @frappe.whitelist()
-def list_communications(filters=None, start=0, page_length=PAGE_LENGTH):
+def list_communications(filters: dict | str | None = None, start: int = 0, page_length: int = PAGE_LENGTH):
 	"""Communication Log rows, newest first, with filters: event, job_opening,
 	application, status, recipient, from_date, to_date."""
 	_require_read()
 	where, values = _where(filters)
 	start, page_length = max(cint(start), 0), min(max(cint(page_length) or PAGE_LENGTH, 1), 500)
-	rows = frappe.db.sql(
+	# `where` holds only fixed conditions from _where(); every value is a
+	# %(name)s parameter.
+	rows = frappe.db.sql(  # nosemgrep: frappe-sql-format-injection
 		f"""select log.name, log.reference_doctype, log.reference_name, log.email_template, log.recipient, log.sent_on, log.status
 		from `tabCommunication Log` log {where}
 		order by log.sent_on desc, log.creation desc
-		limit {page_length} offset {start}""",
-		values,
+		limit %(page_length)s offset %(start)s""",
+		{**values, "page_length": page_length, "start": start},
 		as_dict=True,
 	)
-	total = frappe.db.sql(f"select count(*) from `tabCommunication Log` log {where}", values)[0][0]
+	total = frappe.db.sql(f"select count(*) from `tabCommunication Log` log {where}", values)[0][0]  # nosemgrep: frappe-sql-format-injection
 	return {"rows": _enrich(rows), "total": total, "start": start, "page_length": page_length}
 
 
@@ -248,7 +250,7 @@ def _sent_email(log):
 
 
 @frappe.whitelist()
-def get_communication(name):
+def get_communication(name: str):
 	"""One log row with the email as it was sent."""
 	_require_read()
 	log = frappe.get_doc("Communication Log", name)
@@ -264,7 +266,7 @@ def get_communication(name):
 
 
 @frappe.whitelist()
-def list_for_application(application):
+def list_for_application(application: str):
 	"""Emails about one application and its interviews, offers etc., for the
 	application page (needs read on the application and on the log)."""
 	frappe.get_doc("Application", application).check_permission("read")

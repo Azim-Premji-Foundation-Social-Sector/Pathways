@@ -115,7 +115,7 @@ def _require_create():
 
 
 @frappe.whitelist()
-def download_template(historical=0):
+def download_template(historical: bool = False):
 	"""The Excel template: the columns with a help row, and the job
 	openings to choose from (past ones too for a historical import)."""
 	_require_create()
@@ -407,7 +407,7 @@ def _summary(checked):
 
 
 @frappe.whitelist(methods=["POST"])
-def preview_import(filename, content, historical=0):
+def preview_import(filename: str, content: str, historical: bool = False):
 	"""Check the file without saving anything."""
 	_require_create()
 	historical = bool(cint(historical))
@@ -498,7 +498,7 @@ def _create(c, created_candidates, historical=False):
 
 
 @frappe.whitelist(methods=["POST"])
-def run_import(filename, content, send_login=0, send_acknowledgement=0, historical=0):
+def run_import(filename: str, content: str, send_login: bool = False, send_acknowledgement: bool = False, historical: bool = False):
 	"""Save every row that passes the checks; each row on its own. A
 	historical import never emails anyone or creates portal accounts."""
 	_require_create()

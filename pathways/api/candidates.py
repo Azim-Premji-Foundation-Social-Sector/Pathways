@@ -65,7 +65,7 @@ def list_candidates():
 
 
 @frappe.whitelist()
-def get_candidate(name):
+def get_candidate(name: str):
 	_require_access()
 	c = frappe.get_doc("Candidate", name)
 	c.check_permission("read")

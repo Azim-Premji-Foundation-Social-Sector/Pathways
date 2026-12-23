@@ -62,7 +62,7 @@ def notice_for(job_opening):
 
 
 @frappe.whitelist()
-def get_job_notice(job_opening):
+def get_job_notice(job_opening: str):
 	frappe.get_doc("Job Opening", job_opening).check_permission("read")
 	out = notice_for(job_opening)
 	out["can_edit"] = bool(frappe.has_permission("Job Opening", "write", doc=job_opening))
@@ -76,7 +76,7 @@ def get_job_notice(job_opening):
 
 
 @frappe.whitelist(methods=["POST"])
-def save_job_notice(job_opening, data):
+def save_job_notice(job_opening: str, data: dict | str):
 	job = frappe.get_doc("Job Opening", job_opening)
 	job.check_permission("write")
 	if isinstance(data, str):
@@ -93,7 +93,7 @@ def save_job_notice(job_opening, data):
 
 
 @frappe.whitelist(methods=["POST"])
-def issue_corrigendum(job_opening, changed_field, new_value=None, remarks=None, corrigendum_attachment=None):
+def issue_corrigendum(job_opening: str, changed_field: str, new_value: str | None = None, remarks: str | None = None, corrigendum_attachment: str | None = None):
 	"""Issue a corrigendum. Closing Date: extends the job's deadline (and
 	re-advertises a job that already auto-closed). Other: recorded and
 	published with its PDF. Corrigendum.validate enforces the signer roles."""
@@ -147,7 +147,7 @@ def can_edit_publishing(job_opening):
 
 
 @frappe.whitelist(methods=["POST"])
-def save_publishing(job_opening, data):
+def save_publishing(job_opening: str, data: dict | str):
 	"""Where and when the ad went live (workflow step 3). Saved with db_set:
 	Communications usually has only read on Job Opening, and these fields
 	change nothing else about the job."""

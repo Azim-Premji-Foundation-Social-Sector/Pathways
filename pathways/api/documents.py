@@ -75,7 +75,7 @@ def _summary(rows):
 
 
 @frappe.whitelist()
-def get_my_document_checklist(application_name):
+def get_my_document_checklist(application_name: str):
 	app = frappe.get_doc("Application", application_name)
 	app.check_permission("read")
 	candidate_email = frappe.db.get_value("Candidate", app.candidate, "email")
@@ -106,12 +106,12 @@ def get_my_document_checklist(application_name):
 
 
 @frappe.whitelist()
-def upload_document(document_collection_name, document_type, attachment):
+def upload_document(document_collection_name: str, document_type: str, attachment: str):
 	return _upload_document(document_collection_name, document_type, attachment)
 
 
 @frappe.whitelist()
-def verify_document(document_collection_name, document_type, verified=True, rejection_reason=None):
+def verify_document(document_collection_name: str, document_type: str, verified: bool = True, rejection_reason: str | None = None):
 	return _verify_document(document_collection_name, document_type, verified, rejection_reason)
 
 
@@ -171,7 +171,7 @@ def list_onboarding_collections():
 
 
 @frappe.whitelist()
-def get_collection(name):
+def get_collection(name: str):
 	doc = frappe.get_doc("Document Collection", name)
 	doc.check_permission("read")
 	rows = _checklist(doc)
@@ -208,7 +208,7 @@ def _require_verifier():
 
 
 @frappe.whitelist(methods=["POST"])
-def add_checklist_document(name, document_type, requirement="Mandatory"):
+def add_checklist_document(name: str, document_type: str, requirement: str = "Mandatory"):
 	"""Ask this new joiner for one more document (not on their position's
 	list). A name that is not a Document Type yet becomes one (Used In
 	Onboarding); an application-only type is widened to Both."""
@@ -237,7 +237,7 @@ def add_checklist_document(name, document_type, requirement="Mandatory"):
 
 
 @frappe.whitelist(methods=["POST"])
-def remove_checklist_document(name, document_type):
+def remove_checklist_document(name: str, document_type: str):
 	"""Stop asking this new joiner for a document. Its upload, if any, stays
 	in the collection's files."""
 	_require_verifier()

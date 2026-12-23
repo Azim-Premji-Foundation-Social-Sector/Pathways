@@ -12,7 +12,7 @@
   "dependencies": {
     "@vitejs/plugin-vue": "^5.2.4",
     "dayjs": "^1.11.11",
-    "echarts": "5.6.0",
+    "echarts": "6.1.0",
     "feather-icons": "^4.29.1",
     "frappe-ui": "0.1.261",
     "pinia": "^2.0.33",
@@ -24,5 +24,9 @@
     "autoprefixer": "^10.4.14",
     "postcss": "^8.4.5",
     "tailwindcss": "^3.4.15"
+  },
+  "resolutions": {
+    "echarts": "6.1.0",
+    "postcss-selector-parser": "^6.1.6"
   }
 }

@@ -81,7 +81,7 @@ def _status_counts(app_filters):
 
 
 @frappe.whitelist()
-def get_admin_summary(track=None, job_opening=None, department=None, from_date=None, to_date=None):
+def get_admin_summary(track: str | None = None, job_opening: str | None = None, department: str | None = None, from_date: str | None = None, to_date: str | None = None):
 	"""Server-side aggregated counts for the Admin Dashboard — never
 	returns raw Application records, per brief §26/§41.
 	"""
@@ -163,7 +163,7 @@ FUNNEL_STAGES = [
 
 
 @frappe.whitelist()
-def get_pipeline_funnel(track=None, job_opening=None, department=None, from_date=None, to_date=None):
+def get_pipeline_funnel(track: str | None = None, job_opening: str | None = None, department: str | None = None, from_date: str | None = None, to_date: str | None = None):
 	"""Cumulative recruitment funnel for the Admin Dashboard chart.
 
 	Each stage counts every Application that has REACHED that stage or
@@ -250,7 +250,7 @@ DRILLDOWN_LIMIT = 500
 
 
 @frappe.whitelist()
-def get_drilldown(bucket, track=None, job_opening=None, department=None, from_date=None, to_date=None, filters=None):
+def get_drilldown(bucket: str, track: str | None = None, job_opening: str | None = None, department: str | None = None, from_date: str | None = None, to_date: str | None = None, filters: dict | str | None = None):
 	"""The applications behind one dashboard number.
 
 	bucket: a get_admin_summary key, "funnel:<stage label>", or a Needs
@@ -417,7 +417,7 @@ def _jd_status(job, now):
 
 
 @frappe.whitelist()
-def get_dashboard(filters=None):
+def get_dashboard(filters: dict | str | None = None):
 	require_dashboard_access()
 	from frappe.utils import getdate, now_datetime
 

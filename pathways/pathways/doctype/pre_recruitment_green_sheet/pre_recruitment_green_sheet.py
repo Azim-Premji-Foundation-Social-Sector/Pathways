@@ -108,6 +108,6 @@ def sync_job_opening(green_sheet):
 		request_official_notification(job.name, green_sheet.name)
 
 
-@frappe.whitelist()
-def record_approval_action(green_sheet_name, action, remarks=None, channel="Digital"):
+@frappe.whitelist(methods=["POST"])
+def record_approval_action(green_sheet_name: str, action: str, remarks: str | None = None, channel: str = "Digital"):
 	return _record_approval_action("Pre-Recruitment Green Sheet", green_sheet_name, action, remarks, channel)

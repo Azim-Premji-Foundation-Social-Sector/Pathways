@@ -376,7 +376,7 @@ def _member_sheet(scoring):
 
 
 @frappe.whitelist()
-def get_shortlisting_report(job_opening):
+def get_shortlisting_report(job_opening: str):
 	report = build_report(job_opening)
 	for sheet in report["sheets"]:
 		sheet["rows"] = [[_plain(v) for v in row] for row in sheet["rows"]]
@@ -392,7 +392,7 @@ def _plain(value):
 
 
 @frappe.whitelist()
-def download_shortlisting_report(job_opening):
+def download_shortlisting_report(job_opening: str):
 	report = build_report(job_opening)
 	safe = "".join(ch if ch.isalnum() or ch in " -_" else "_" for ch in report["job_title"]).strip()
 	_send_workbook(report["sheets"], f"Shortlisting Sheet - {safe}.xlsx")
@@ -447,7 +447,7 @@ def _jobs_for_reports(track=None, job_opening=None, job_openings=None):
 
 
 @frappe.whitelist()
-def list_shortlisting_sheets(track=None, job_opening=None, job_openings=None):
+def list_shortlisting_sheets(track: str | None = None, job_opening: str | None = None, job_openings: list | str | None = None):
 	"""Reports page: each job's shortlisting position at a glance."""
 	from pathways.api.scoring import shortlisting_summary
 
@@ -506,7 +506,7 @@ def _overall_sheet(jobs):
 
 
 @frappe.whitelist()
-def download_all_shortlisting_sheets(track=None, job_opening=None, job_openings=None):
+def download_all_shortlisting_sheets(track: str | None = None, job_opening: str | None = None, job_openings: list | str | None = None):
 	"""One workbook: an Overall sheet with every candidate, then each job's
 	own shortlisting sheet(s)."""
 	jobs = _jobs_for_reports(track, job_opening, job_openings)

@@ -326,7 +326,7 @@ def _resolve(current, ptype, value, allowed):
 
 
 @frappe.whitelist(methods=["POST"])
-def set_role_permission(doctype, role, ptype, value):
+def set_role_permission(doctype: str, role: str, ptype: str, value: int):
 	"""Toggle one permission for a role on a DocType (with dependencies)."""
 	_only_manager()
 	_assert_doctype(doctype)
@@ -387,7 +387,7 @@ def set_role_permission(doctype, role, ptype, value):
 
 
 @frappe.whitelist(methods=["POST"])
-def reset_doctype_permissions(doctype):
+def reset_doctype_permissions(doctype: str):
 	"""Drop customisations and go back to the permissions shipped with the app."""
 	_only_manager()
 	_assert_doctype(doctype)
@@ -408,7 +408,7 @@ def _settings_for_update():
 
 
 @frappe.whitelist(methods=["POST"])
-def create_role(role_name, desk_access=1):
+def create_role(role_name: str, desk_access: bool = True):
 	"""Create a role (or adopt an existing one) and add it to Pathways."""
 	_only_manager()
 	role_name = (role_name or "").strip()
@@ -435,7 +435,7 @@ def create_role(role_name, desk_access=1):
 
 
 @frappe.whitelist(methods=["POST"])
-def remove_role(role):
+def remove_role(role: str):
 	"""Remove a role from Pathways (the Role itself and its grants stay, so
 	this is reversible). Built-in behavioural roles cannot be removed."""
 	_only_manager()
@@ -452,7 +452,7 @@ def remove_role(role):
 
 
 @frappe.whitelist()
-def get_role_users(role):
+def get_role_users(role: str):
 	_only_manager()
 	if role not in get_pathways_roles():
 		frappe.throw(_("{0} is not a Pathways role.").format(role))
@@ -466,7 +466,7 @@ def get_role_users(role):
 
 
 @frappe.whitelist()
-def search_users(txt=""):
+def search_users(txt: str = ""):
 	_only_manager()
 	txt = (txt or "").strip()
 	filters = [["name", "not in", ["Administrator", "Guest"]], ["enabled", "=", 1]]
@@ -482,7 +482,7 @@ def search_users(txt=""):
 
 
 @frappe.whitelist(methods=["POST"])
-def assign_role(user, role):
+def assign_role(user: str, role: str):
 	_only_manager()
 	if role not in get_pathways_roles():
 		frappe.throw(_("{0} is not a Pathways role.").format(role))
@@ -493,7 +493,7 @@ def assign_role(user, role):
 
 
 @frappe.whitelist(methods=["POST"])
-def unassign_role(user, role):
+def unassign_role(user: str, role: str):
 	_only_manager()
 	if role not in get_pathways_roles():
 		frappe.throw(_("{0} is not a Pathways role.").format(role))
@@ -506,7 +506,7 @@ def unassign_role(user, role):
 
 
 @frappe.whitelist(methods=["POST"])
-def create_staff_user(email, first_name, last_name=None, roles=None):
+def create_staff_user(email: str, first_name: str, last_name: str | None = None, roles: list | str | None = None):
 	"""Create a staff (System) user, email them a set-password link and give
 	them Pathways roles in one step."""
 	_only_manager()

@@ -222,7 +222,7 @@ def _apply_answers(doc, answers, enforce_required):
 
 
 @frappe.whitelist()
-def get_application_checks(application):
+def get_application_checks(application: str):
 	"""Everything the References panel shows for one application."""
 	if not _can("read"):
 		return {"can_view": False}
@@ -264,7 +264,7 @@ def get_application_checks(application):
 
 
 @frappe.whitelist(methods=["POST"])
-def create_checks(application, referees=None):
+def create_checks(application: str, referees: list | str | None = None):
 	"""Create checks for the given referees, or, with none given, for every
 	referee in the application who does not have one yet."""
 	_require("create")
@@ -297,7 +297,7 @@ def create_checks(application, referees=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def update_referee(check, referee_name=None, referee_designation_org=None, relationship_to_candidate=None, referee_email=None, referee_mobile=None):
+def update_referee(check: str, referee_name: str | None = None, referee_designation_org: str | None = None, relationship_to_candidate: str | None = None, referee_email: str | None = None, referee_mobile: str | None = None):
 	"""Correct a referee's details. A changed email address cancels the link
 	already sent, so the old address can no longer answer."""
 	doc = _get_check(check, "write")
@@ -336,7 +336,7 @@ def issue_token(doc, keep_previous=False):
 
 
 @frappe.whitelist(methods=["POST"])
-def send_request(check):
+def send_request(check: str):
 	"""Email the referee a new form link (also "Resend link")."""
 	doc = _get_check(check, "write")
 	if doc.status == "Completed":
@@ -374,7 +374,7 @@ def _email_referee(doc, token, event):
 
 
 @frappe.whitelist(methods=["POST"])
-def record_responses(check, answers=None, overall_assessment_summary=None, complete=0):
+def record_responses(check: str, answers: dict | list | str | None = None, overall_assessment_summary: str | None = None, complete: bool = False):
 	"""The recruiter records a referee's answers (e.g. a phone check).
 	complete=1 marks the check Completed and needs every required answer."""
 	doc = _get_check(check, "write")
@@ -398,7 +398,7 @@ def record_responses(check, answers=None, overall_assessment_summary=None, compl
 
 
 @frappe.whitelist(methods=["POST"])
-def save_summary(check, overall_assessment_summary=None):
+def save_summary(check: str, overall_assessment_summary: str | None = None):
 	"""The recruiter's overall assessment, editable at any time."""
 	doc = _get_check(check, "write")
 	doc.overall_assessment_summary = overall_assessment_summary
@@ -407,7 +407,7 @@ def save_summary(check, overall_assessment_summary=None):
 
 
 @frappe.whitelist()
-def summary_for_applications(names):
+def summary_for_applications(names: list | str):
 	"""{application: {"total", "completed", "in_progress", "pending"}} for
 	job-level views. Applications the user cannot read are left out."""
 	if not _can("read"):
@@ -449,9 +449,10 @@ def _check_from_token(token):
 	return doc, "open"
 
 
-@frappe.whitelist(allow_guest=True)
+# Referees have no account: the emailed one-time token is the credential.
+@frappe.whitelist(allow_guest=True, methods=["GET", "POST"])  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=60, seconds=10 * 60)
-def get_referee_form(token):
+def get_referee_form(token: str):
 	"""What the public referee form shows. Nothing beyond the candidate's
 	name, the post, the intro and the questions."""
 	doc, state = _check_from_token(token)
@@ -478,9 +479,10 @@ def get_referee_form(token):
 	}
 
 
-@frappe.whitelist(allow_guest=True, methods=["POST"])
+# Referees have no account: the emailed one-time token is the credential.
+@frappe.whitelist(allow_guest=True, methods=["POST"])  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=10, seconds=60 * 60)
-def submit_referee_form(token, answers):
+def submit_referee_form(token: str, answers: dict | list | str):
 	"""The referee's one submission."""
 	doc, state = _check_from_token(token)
 	if state == "submitted":

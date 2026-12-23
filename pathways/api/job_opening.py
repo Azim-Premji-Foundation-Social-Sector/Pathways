@@ -23,7 +23,7 @@ from pathways.permissions import hides_application_status
 
 
 @frappe.whitelist()
-def get_job_opening(job_opening):
+def get_job_opening(job_opening: str):
 	"""Full detail for one Job Opening, for staff — any status, not just
 	Advertised.
 
@@ -108,7 +108,7 @@ def open_job_description(job_opening: str):
 
 
 @frappe.whitelist()
-def list_job_openings(filters=None, limit_start=0, limit_page_length=20):
+def list_job_openings(filters: dict | list | str | None = None, limit_start: int = 0, limit_page_length: int = 20):
 	"""Internal Job Openings list — all statuses, scoped only by the
 	caller's real Role Permissions (frappe.get_all applies these
 	automatically). filters may narrow by status/track/department.
@@ -164,7 +164,7 @@ def list_job_openings(filters=None, limit_start=0, limit_page_length=20):
 
 
 @frappe.whitelist()
-def create_job_opening(data):
+def create_job_opening(data: dict | str):
 	"""Creates a Job Opening. Field validation (required fields, Select
 	options, Link integrity) and the create permission check are both
 	handled declaratively by Frappe from the doctype JSON on insert.
@@ -179,7 +179,7 @@ def create_job_opening(data):
 
 
 @frappe.whitelist()
-def update_job_opening(job_opening, data):
+def update_job_opening(job_opening: str, data: dict | str):
 	"""Updates a Job Opening. get_doc/save enforce read+write permission;
 	no manual role check needed.
 	"""
@@ -193,7 +193,7 @@ def update_job_opening(job_opening, data):
 
 
 @frappe.whitelist()
-def delete_job_opening(job_opening):
+def delete_job_opening(job_opening: str):
 	"""Deletes a Job Opening. delete_doc enforces delete permission on
 	its own — Pathways Recruiter lacks delete on this doctype and will
 	naturally get a PermissionError here without any extra check.
@@ -203,7 +203,7 @@ def delete_job_opening(job_opening):
 
 
 @frappe.whitelist()
-def get_job_opening_permissions(job_opening):
+def get_job_opening_permissions(job_opening: str):
 	"""Lets the frontend decide whether to show Edit/Delete buttons,
 	without duplicating the permission logic itself — just reports what
 	Frappe's own has_permission already says for this user and doc.
@@ -221,7 +221,7 @@ def get_job_opening_permissions(job_opening):
 
 
 @frappe.whitelist(methods=["POST"])
-def bulk_set_job_status(names, status):
+def bulk_set_job_status(names: list | str, status: str):
 	"""Change Status for several Job Openings; each keeps its own rules
 	(e.g. Advertised needs an approved Green Sheet and a deadline)."""
 	from pathways.utils.bulk import run_bulk
@@ -230,7 +230,7 @@ def bulk_set_job_status(names, status):
 
 
 @frappe.whitelist(methods=["POST"])
-def bulk_delete_job_openings(names):
+def bulk_delete_job_openings(names: list | str):
 	from pathways.utils.bulk import run_bulk
 
 	return run_bulk(names, lambda name: frappe.delete_doc("Job Opening", name))
@@ -242,7 +242,7 @@ def bulk_delete_job_openings(names):
 
 
 @frappe.whitelist()
-def get_job_sharing(job_opening):
+def get_job_sharing(job_opening: str):
 	doc = frappe.get_doc("Job Opening", job_opening)
 	doc.check_permission("read")
 	can_edit = bool(doc.has_permission("write"))
@@ -272,7 +272,7 @@ def get_job_sharing(job_opening):
 
 
 @frappe.whitelist(methods=["POST"])
-def set_job_colleagues(job_opening, colleagues):
+def set_job_colleagues(job_opening: str, colleagues: list | str):
 	"""Replace the job's "Shared with" list: [{user, access_note}]. save()
 	enforces write permission; JobOpening.sync_shared_with grants access and
 	emails the newly tagged."""
@@ -306,7 +306,7 @@ def set_job_colleagues(job_opening, colleagues):
 
 
 @frappe.whitelist(methods=["POST"])
-def ensure_job_folder(job_opening):
+def ensure_job_folder(job_opening: str):
 	"""Create (or find) the job's folder now, e.g. for jobs created before
 	folders existed."""
 	doc = frappe.get_doc("Job Opening", job_opening)
